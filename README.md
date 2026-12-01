@@ -275,7 +275,7 @@ int main()
 }
 ```
 
-La lectura y escritura de tipos se realiza en formato binario nativo y solo admite tipos trivialmente copiables. Las posiciones usan funciones de 64 bits en Windows y POSIX, y se prueban archivos dispersos con offsets superiores a 2 GiB. No proporciona serialización portable entre arquitecturas, compiladores o formatos distintos. `writeformat` también actualiza la posición con las funciones de 64 bits. `tamano_archivo` devuelve `0` cuando la consulta falla y lanza `excepcion_archivo` si el tamaño no cabe en `size_t`. Los punteros devueltos por `readline` y `readtoend` pertenecen al búfer interno y quedan invalidados al ejecutar de nuevo cualquiera de esas dos lecturas. Una apertura con un modo inválido lanza una excepción sin cerrar el archivo que ya estuviera abierto.
+La lectura y escritura de tipos se realiza en formato binario nativo y solo admite tipos trivialmente copiables. La lectura tipada primero recibe el bloque completo en un temporal y solo modifica el destino si la lectura tiene éxito; una lectura incompleta deja el valor original intacto. `readtoend` devuelve `nullptr` y establece el tamaño de salida a cero cuando el archivo está cerrado. Las posiciones usan funciones de 64 bits en Windows y POSIX, y se prueban archivos dispersos con offsets superiores a 2 GiB. No proporciona serialización portable entre arquitecturas, compiladores o formatos distintos. `writeformat` también actualiza la posición con las funciones de 64 bits. `tamano_archivo` devuelve `0` cuando la consulta falla y lanza `excepcion_archivo` si el tamaño no cabe en `size_t`. Los punteros devueltos por `readline` y `readtoend` pertenecen al búfer interno y quedan invalidados al ejecutar de nuevo cualquiera de esas dos lecturas. Una apertura con un modo inválido lanza una excepción sin cerrar el archivo que ya estuviera abierto.
 
 
 ## `plus2/p2buffer.h` — Buffers circulares
@@ -525,7 +525,7 @@ La integración continua compila y ejecuta la batería de pruebas con los tres c
 
 También se ejecuta una compilación con GCC y **AddressSanitizer + UndefinedBehaviorSanitizer**, incluyendo detección de fugas. Además, cada cabecera se compila en una unidad de traducción independiente mediante el objetivo `cabeceras_aisladas`, para comprobar que sus dependencias directas están declaradas y que puede incluirse por separado.
 
-La batería actual contiene **651 comprobaciones** distribuidas entre las once cabeceras. La misma batería pasa en GCC, Clang y MSVC; la variante con GCC también se ejecuta con AddressSanitizer y UndefinedBehaviorSanitizer.
+La batería actual contiene **660 comprobaciones** distribuidas entre las once cabeceras. La misma batería pasa en GCC, Clang y MSVC; la variante con GCC también se ejecuta con AddressSanitizer y UndefinedBehaviorSanitizer.
 
 ### Ejecutar las pruebas localmente
 
