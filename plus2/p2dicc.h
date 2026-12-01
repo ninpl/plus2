@@ -423,8 +423,10 @@ namespace p2
 			pair* nuevo = traits::allocate(m_allocator, m_allocSize);
 			size_t construidos = 0;
 			try {
-				for (size_t indice : orden, ++construidos)
+				for (size_t indice : orden) {
 					traits::construct(m_allocator, nuevo + construidos, std::move_if_noexcept(m_pairs[indice]));
+					++construidos;
+				}
 			}
 			catch (...) {
 				for (size_t i = 0; i < construidos; ++i) traits::destroy(m_allocator, nuevo + i);
