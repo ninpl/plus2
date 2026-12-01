@@ -256,3 +256,40 @@ int main()
 ```
 
 El contador de referencias es atómico, pero eso no convierte automáticamente en segura la modificación concurrente del objeto apuntado. El objeto se destruye mediante `delete`, por lo que el puntero debe ser compatible con esa forma de liberación.
+
+
+## `plus2/p2func.h` — Contenedores de funciones
+
+Proporciona `p2::func<Firma>`, un contenedor de función con borrado de tipo que permite almacenar punteros a funciones, lambdas y otros objetos invocables, incluidos los que mantienen capturas.
+
+Incluye:
+
+- Almacenamiento de funciones con firma conocida, por ejemplo `p2::func<int(int)>`.
+- Captura de variables mediante lambdas.
+- Copia independiente del objeto invocable, movimiento y asignación.
+- Comparación con `nullptr` para comprobar si contiene una función.
+- Liberación automática del objeto invocable almacenado.
+
+Al invocar un contenedor vacío de retorno `void`, no se ejecuta ninguna acción. Si el retorno es un tipo construible por defecto, devuelve un valor inicializado; en caso contrario, lanza `std::bad_function_call`.
+
+### Ejemplo
+
+```cpp
+#include <cstdio>
+#include <p2func.h>
+
+int main()
+{
+	int numero = 0;
+	p2::func<void()> accion = [&numero]() {
+		numero += 10;
+	};
+
+	accion();
+	std::printf("Resultado: %d\n", numero);
+
+	return 0;
+}
+```
+
+Los objetos invocables almacenados deben ser copiables, ya que `p2::func` permite clonar el contenido al copiar el contenedor. La copia de un lambda copia sus capturas según las reglas normales de C++.
