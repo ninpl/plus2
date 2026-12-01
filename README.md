@@ -42,7 +42,7 @@ NUNCA OMITIR / IGNORAR / EVITAR LEERME
      
 Plus2 es una colección de bibliotecas minimalistas, compuestas por un único archivo de cabecera, que implementan funcionalidades básicas. Las cabeceras pueden incluirse individualmente y declaran sus dependencias directas. Por ejemplo, `p2ruta.h` incluye `p2string.h` para trabajar con `p2::string` y `p2::stringview`. Las implementaciones que lo requieren se activan definiendo `P2_IMPL` en una única unidad de traducción.
 
-## 📦 Características previstas
+## 📦 Características
 
 ## `plus2/p2string.h` — Cadenas de texto
 
@@ -523,7 +523,7 @@ La integración continua compila y ejecuta la batería de pruebas con los tres c
 | Clang | Ubuntu | C++17, `-Wall -Wextra -Wpedantic` |
 | MSVC | Windows | C++17, `/W4 /permissive- /EHsc` |
 
-También se ejecuta una compilación con GCC y **AddressSanitizer + UndefinedBehaviorSanitizer**, incluyendo detección de fugas.
+También se ejecuta una compilación con GCC y **AddressSanitizer + UndefinedBehaviorSanitizer**, incluyendo detección de fugas. Además, cada cabecera se compila en una unidad de traducción independiente mediante el objetivo `cabeceras_aisladas`, para comprobar que sus dependencias directas están declaradas y que puede incluirse por separado.
 
 La batería actual contiene **651 comprobaciones** distribuidas entre las once cabeceras. La misma batería pasa en GCC, Clang y MSVC; la variante con GCC también se ejecuta con AddressSanitizer y UndefinedBehaviorSanitizer.
 
