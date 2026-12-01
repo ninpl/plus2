@@ -416,7 +416,9 @@ int main()
 }
 ```
 
-Las funciones no acceden al sistema de archivos ni comprueban si las rutas existen. Solo manipulan sus componentes como texto.
+Las funciones no acceden al sistema de archivos ni comprueban si las rutas existen. Solo manipulan sus componentes como texto. Los nombres que empiezan por un punto, como `.config`, no se consideran una extensión; en `.config.local`, la extensión es `.local`. Los segmentos especiales `.` y `..` tampoco se interpretan como extensiones.
+
+`unir` concatena los componentes: añade `/` cuando la primera ruta no termina en separador y elimina como máximo un separador inicial de la segunda. No resuelve rutas absolutas, segmentos `.` o `..`, ni normaliza separadores repetidos. `iguales` considera equivalentes `/` y `\\`; cuando se ignoran mayúsculas, utiliza `std::tolower` sobre cada byte y no realiza plegado Unicode.
 
 
 ## `plus2/p2test.h` — Pruebas unitarias
@@ -523,7 +525,7 @@ La integración continua compila y ejecuta la batería de pruebas con los tres c
 
 También se ejecuta una compilación con GCC y **AddressSanitizer + UndefinedBehaviorSanitizer**, incluyendo detección de fugas.
 
-La batería actual contiene **613 comprobaciones** distribuidas entre las once cabeceras. La misma batería pasa en GCC, Clang y MSVC; la variante con GCC también se ejecuta con AddressSanitizer y UndefinedBehaviorSanitizer.
+La batería actual contiene **627 comprobaciones** distribuidas entre las once cabeceras. La misma batería pasa en GCC, Clang y MSVC; la variante con GCC también se ejecuta con AddressSanitizer y UndefinedBehaviorSanitizer.
 
 ### Ejecutar las pruebas localmente
 
