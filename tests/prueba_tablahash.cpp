@@ -35,6 +35,10 @@ static_assert(std::is_const_v<std::remove_reference_t<decltype(std::declval<entr
 	"Los hashes de p2::tabla_hash deben ser inmutables");
 static_assert(!std::is_const_v<std::remove_reference_t<decltype(std::declval<entrada_prueba_tablahash&>().value())>>,
 	"Los valores de p2::tabla_hash deben poder modificarse");
+static_assert(!std::is_assignable_v<entrada_prueba_tablahash&, const entrada_prueba_tablahash&>,
+	"No debe poder reemplazarse una entrada completa y modificar clave/hash");
+static_assert(!std::is_assignable_v<entrada_prueba_tablahash&, entrada_prueba_tablahash&&>,
+	"No debe poder moverse una entrada completa y modificar clave/hash");
 
 bool prueba_tablahash()
 {
@@ -93,6 +97,17 @@ bool prueba_tablahash()
 	P2_VERIFICAR(cadenas.contains(claveId));
 	P2_VERIFICAR(cadenas[claveId] == 0);
 	P2_VERIFICAR(cadenas["name"] == 1);
+
+	p2::tabla_hash<int, int> insercionOrdenada;
+	insercionOrdenada.add(10, 100);
+	insercionOrdenada.add(2, 20);
+	insercionOrdenada.add(5, 50);
+	P2_VERIFICAR(insercionOrdenada.at(0).key() == 2);
+	P2_VERIFICAR(insercionOrdenada.at(1).key() == 5);
+	P2_VERIFICAR(insercionOrdenada.at(2).key() == 10);
+	P2_VERIFICAR(insercionOrdenada[2] == 20);
+	P2_VERIFICAR(insercionOrdenada[5] == 50);
+	P2_VERIFICAR(insercionOrdenada[10] == 100);
 
 	p2::tabla_hash<int, int, HashColision> colisiones;
 	colisiones.add(10) = 100;
@@ -162,15 +177,35 @@ bool prueba_tablahash()
 
 	P2_VERIFICAR(instancias_foo_tablahash == 0);
 
+	p2::tabla_hash<int, int> eliminacionEnSitio;
+	eliminacionEnSitio.add(1, 10);
+	eliminacionEnSitio.add(2, 20);
+	eliminacionEnSitio.add(3, 30);
+	auto* direccionEntrada = &eliminacionEnSitio.at(0);
+	eliminacionEnSitio.remove_at(1);
+	P2_VERIFICAR(&eliminacionEnSitio.at(0) == direccionEntrada);
+	P2_VERIFICAR(eliminacionEnSitio.at(1).key() == 3);
+
 	p2::tabla_hash<int, int> copiaTabla;
 	copiaTabla.add(1, 10);
 	copiaTabla.add(2, 20);
 	p2::tabla_hash<int, int> copiada = copiaTabla;
 	P2_VERIFICAR(copiada.len() == 2);
 	P2_VERIFICAR(copiada[2] == 20);
+	p2::tabla_hash<int, int> asignacionCopia;
+	asignacionCopia.add(99, 99);
+	asignacionCopia = copiaTabla;
+	P2_VERIFICAR(asignacionCopia.len() == 2);
+	P2_VERIFICAR(asignacionCopia[1] == 10);
 	p2::tabla_hash<int, int> movida = std::move(copiada);
 	P2_VERIFICAR(movida.len() == 2);
 	P2_VERIFICAR(copiada.empty());
+	p2::tabla_hash<int, int> asignacionMovimiento;
+	asignacionMovimiento.add(99, 99);
+	asignacionMovimiento = std::move(asignacionCopia);
+	P2_VERIFICAR(asignacionMovimiento.len() == 2);
+	P2_VERIFICAR(asignacionMovimiento[2] == 20);
+	P2_VERIFICAR(asignacionCopia.empty());
 
 #undef P2_VERIFICAR
 
