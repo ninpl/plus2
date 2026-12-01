@@ -76,7 +76,7 @@ namespace p2
 		T& insertar_impl(size_t indice, U&& valor)
 		{
 			if (m_length < m_allocSize) {
-				if constexpr (std::is_nothrow_move_assignable_v<T>) {
+				if constexpr (std::is_nothrow_move_assignable_v<T> && (std::is_nothrow_move_constructible_v<T> || std::is_copy_constructible_v<T>)) {
 					traits::construct(m_allocator, m_buffer + m_length, std::move_if_noexcept(m_buffer[m_length - 1]));
 					for (size_t i = m_length - 1; i > indice; --i)
 						m_buffer[i] = std::move(m_buffer[i - 1]);
