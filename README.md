@@ -179,3 +179,41 @@ int main()
 ```
 
 La lista administra la vida de sus elementos. Las referencias, punteros e iteradores pueden invalidarse al ampliar la capacidad, insertar o eliminar elementos.
+
+
+## `plus2/p2dicc.h` — Diccionarios
+
+Proporciona `p2::dicc<TKey, TValue>`, un contenedor de pares clave/valor que mantiene el orden de inserción y permite buscar tanto por clave como por valor.
+
+Incluye:
+
+- Acceso mediante `operator[]`: crea una entrada si la clave no existe; en un diccionario constante, una clave desconocida genera una excepción.
+- Inserción explícita con `add` y actualización o inserción con `set`.
+- Búsqueda con `index_of`, `contains_key` y `contains_value`.
+- Acceso a los pares mediante `get_pair`, `get_pair_at` e iteradores.
+- Eliminación por clave o índice, copia, movimiento y listas de inicialización.
+- Ordenación mediante un comparador proporcionado por el usuario.
+
+Las claves duplicadas se rechazan por defecto. Se puede desactivar esta comprobación antes de incluir la cabecera definiendo `P2_DICC_CHECK_FOR_DUPLICATE_KEYS` como `0`. La reserva de memoria se realiza en bloques configurables mediante `P2_DICC_ALLOC_STEP`.
+
+### Ejemplo
+
+```cpp
+#include <cstdio>
+#include <p2dicc.h>
+
+int main()
+{
+	p2::dicc<int, int> puntuaciones;
+	puntuaciones[10] = 100;
+	puntuaciones[20] = 200;
+	puntuaciones.set(30, 300);
+
+	for (const auto& par : puntuaciones)
+		std::printf("%d: %d\n", par.key(), par.value());
+
+	return 0;
+}
+```
+
+`p2::dicc` administra la vida de las claves y los valores. Sus búsquedas son lineales y las inserciones, ampliaciones y eliminaciones pueden invalidar referencias, punteros e iteradores.
