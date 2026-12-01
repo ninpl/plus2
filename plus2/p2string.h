@@ -128,6 +128,7 @@ namespace p2
 
 	private:
 		void add(const char* texto, size_t longitud);
+		void clear() noexcept;
 	};
 
 	/// Vista no propietaria sobre una cadena terminada en nulo.
@@ -576,44 +577,53 @@ namespace p2
 
 	stringsplit::stringsplit(const char* texto, const char* separador, int limite) : m_buffer(nullptr), m_length(0)
 	{
-		if (texto == nullptr) return;
-		if (*texto == '\0') { add("", 0); return; }
-		if (separador == nullptr || *separador == '\0') { add(texto, std::strlen(texto)); return; }
-		const size_t n = std::strlen(separador);
-		const char* actual = texto;
-		while (true) {
-			const char* p = std::strstr(actual, separador);
-			if (p == nullptr || (limite > 0 && m_length + 1 >= static_cast<size_t>(limite))) { add(actual, std::strlen(actual)); break; }
-			add(actual, static_cast<size_t>(p - actual));
-			actual = p + n;
-			if (*actual == '\0') { add("", 0); break; }
+		try {
+			if (texto == nullptr) return;
+			if (*texto == '\0') { add("", 0); return; }
+			if (separador == nullptr || *separador == '\0') { add(texto, std::strlen(texto)); return; }
+			const size_t n = std::strlen(separador);
+			const char* actual = texto;
+			while (true) {
+				const char* p = std::strstr(actual, separador);
+				if (p == nullptr || (limite > 0 && m_length + 1 >= static_cast<size_t>(limite))) { add(actual, std::strlen(actual)); break; }
+				add(actual, static_cast<size_t>(p - actual));
+				actual = p + n;
+				if (*actual == '\0') { add("", 0); break; }
+			}
 		}
+		catch (...) { clear(); throw; }
 	}
 
 	stringsplit::stringsplit(const char* texto, bool lineaComandos) : m_buffer(nullptr), m_length(0)
 	{
 		(void)lineaComandos;
-		if (texto == nullptr || *texto == '\0') return;
-		string token;
-		bool comillas = false, escape = false, activo = false;
-		for (const char* p = texto; *p != '\0'; ++p) {
-			const char c = *p;
-			if (escape) { token.append(c); escape = false; activo = true; continue; }
-			if (c == '\\') { escape = true; activo = true; continue; }
-			if (c == '"') { comillas = !comillas; activo = true; continue; }
-			if (!comillas && std::isspace(static_cast<unsigned char>(c))) {
-				if (activo) { add(token.c_str(), token.len()); token = ""; activo = false; }
-				continue;
+		try {
+			if (texto == nullptr || *texto == '\0') return;
+			string token;
+			bool comillas = false, escape = false, activo = false;
+			for (const char* p = texto; *p != '\0'; ++p) {
+				const char c = *p;
+				if (escape) { token.append(c); escape = false; activo = true; continue; }
+				if (c == '\\') { escape = true; activo = true; continue; }
+				if (c == '"') { comillas = !comillas; activo = true; continue; }
+				if (!comillas && std::isspace(static_cast<unsigned char>(c))) {
+					if (activo) { add(token.c_str(), token.len()); token = ""; activo = false; }
+					continue;
+				}
+				token.append(c); activo = true;
 			}
-			token.append(c); activo = true;
+			if (escape) token.append('\\');
+			if (activo) add(token.c_str(), token.len());
 		}
-		if (escape) token.append('\\');
-		if (activo) add(token.c_str(), token.len());
+		catch (...) { clear(); throw; }
 	}
 
 	stringsplit::stringsplit(const stringsplit& otra) : m_buffer(nullptr), m_length(0)
 	{
-		for (size_t i = 0; i < otra.m_length; ++i) add(otra.m_buffer[i], std::strlen(otra.m_buffer[i]));
+		try {
+			for (size_t i = 0; i < otra.m_length; ++i) add(otra.m_buffer[i], std::strlen(otra.m_buffer[i]));
+		}
+		catch (...) { clear(); throw; }
 	}
 
 	stringsplit::stringsplit(stringsplit&& otra) noexcept : m_buffer(otra.m_buffer), m_length(otra.m_length)
@@ -621,7 +631,15 @@ namespace p2
 		otra.m_buffer = nullptr; otra.m_length = 0;
 	}
 
-	stringsplit::~stringsplit() { for (size_t i = 0; i < m_length; ++i) std::free(m_buffer[i]); std::free(m_buffer); }
+	stringsplit::~stringsplit() { clear(); }
+
+	void stringsplit::clear() noexcept
+	{
+		for (size_t i = 0; i < m_length; ++i) std::free(m_buffer[i]);
+		std::free(m_buffer);
+		m_buffer = nullptr;
+		m_length = 0;
+	}
 
 	stringsplit& stringsplit::operator=(const stringsplit& otra)
 	{
@@ -633,8 +651,7 @@ namespace p2
 	stringsplit& stringsplit::operator=(stringsplit&& otra) noexcept
 	{
 		if (this == &otra) return *this;
-		for (size_t i = 0; i < m_length; ++i) std::free(m_buffer[i]);
-		std::free(m_buffer);
+		clear();
 		m_buffer = otra.m_buffer; m_length = otra.m_length;
 		otra.m_buffer = nullptr; otra.m_length = 0;
 		return *this;
