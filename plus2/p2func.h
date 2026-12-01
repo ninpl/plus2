@@ -73,8 +73,13 @@ namespace p2
 		base_type* crear(TFunc&& funcion)
 		{
 			using almacenada = tipo_funcion<TFunc>;
-			if constexpr (std::is_pointer_v<almacenada> || std::is_member_function_pointer_v<almacenada>) {
-				if (funcion == nullptr) return nullptr;
+			if constexpr (std::is_pointer_v<almacenada> && !std::is_function_v<std::remove_reference_t<TFunc>>) {
+				const almacenada puntero = funcion;
+				if (puntero == nullptr) return nullptr;
+			}
+			else if constexpr (std::is_member_function_pointer_v<almacenada>) {
+				const almacenada puntero = funcion;
+				if (puntero == nullptr) return nullptr;
 			}
 			else if constexpr (detalle::es_std_function<almacenada>::value) {
 				if (!funcion) return nullptr;
