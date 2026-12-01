@@ -237,7 +237,7 @@ int main()
 }
 ```
 
-Los objetos invocables almacenados deben ser copiables, ya que `p2::func` permite clonar el contenido al copiar el contenedor. La copia de un lambda copia sus capturas según las reglas normales de C++.
+Los objetos invocables almacenados deben ser copiables, ya que `p2::func` permite clonar el contenido al copiar el contenedor. La copia de un lambda copia sus capturas según las reglas normales de C++. Los punteros a funciones o métodos nulos y los `std::function` vacíos se interpretan como contenedores vacíos. Al asignar un nuevo callable, se construye antes de liberar el anterior, de modo que una excepción durante su copia conserva el contenido previo.
 
 
 ## `plus2/p2archivo.h` — Archivos
@@ -519,7 +519,7 @@ La integración continua compila y ejecuta la batería de pruebas con los tres c
 
 También se ejecuta una compilación con GCC y **AddressSanitizer + UndefinedBehaviorSanitizer**, incluyendo detección de fugas.
 
-La batería actual contiene **545 comprobaciones** distribuidas entre las once cabeceras. La misma batería pasa en GCC, Clang y MSVC; la variante con GCC también se ejecuta con AddressSanitizer y UndefinedBehaviorSanitizer.
+La batería actual contiene **555 comprobaciones** distribuidas entre las once cabeceras. La misma batería pasa en GCC, Clang y MSVC; la variante con GCC también se ejecuta con AddressSanitizer y UndefinedBehaviorSanitizer.
 
 ### Ejecutar las pruebas localmente
 
