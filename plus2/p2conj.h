@@ -134,9 +134,10 @@ namespace p2
 		template<typename TValor>
 		void agregar_ordenado(TValor&& valor)
 		{
-			if (!m_ordenado) sort();
 			const uint64_t hash = THasher::hash(valor);
-			if (buscar_indice(valor, hash) != -1) throw excepcion_conj::valor_duplicado;
+			entry nuevaEntrada(hash, std::forward<TValor>(valor));
+			if (!m_ordenado) sort();
+			if (buscar_indice(nuevaEntrada.value(), hash) != -1) throw excepcion_conj::valor_duplicado;
 
 			auto posicion = std::upper_bound(m_entries.begin(), m_entries.end(), hash,
 				[](uint64_t valorHash, const entry& elemento) { return valorHash < elemento.hash(); });
@@ -144,7 +145,6 @@ namespace p2
 			if (m_entries.size() == m_entries.max_size())
 				throw std::length_error("p2::conj: tamaño máximo excedido");
 
-			entry nuevaEntrada(hash, std::forward<TValor>(valor));
 			if (indice == m_entries.size()) {
 				m_entries.emplace_back(std::move_if_noexcept(nuevaEntrada));
 				return;
@@ -204,14 +204,17 @@ namespace p2
 
 		void add_unsorted(const T& valor)
 		{
-			m_entries.emplace_back(THasher::hash(valor), valor);
+			const uint64_t hash = THasher::hash(valor);
+			entry nuevaEntrada(hash, valor);
+			m_entries.emplace_back(std::move_if_noexcept(nuevaEntrada));
 			m_ordenado = false;
 		}
 
 		void add_unsorted(T&& valor)
 		{
 			const uint64_t hash = THasher::hash(valor);
-			m_entries.emplace_back(hash, std::move(valor));
+			entry nuevaEntrada(hash, std::move(valor));
+			m_entries.emplace_back(std::move_if_noexcept(nuevaEntrada));
 			m_ordenado = false;
 		}
 
