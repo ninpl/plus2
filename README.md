@@ -172,7 +172,7 @@ int main()
 	valores.remove(2);
 
 	for (int valor : valores)
-		std::printf("%d\\n", valor);
+		std::printf("%d\n", valor);
 
 	return 0;
 }
@@ -248,8 +248,8 @@ int main()
 	p2::ref<Objeto> primero = new Objeto;
 	p2::ref<Objeto> segundo = primero;
 
-	std::printf("Valor: %d\\n", segundo->valor);
-	std::printf("Referencias: %d\\n", primero.count());
+	std::printf("Valor: %d\n", segundo->valor);
+	std::printf("Referencias: %d\n", primero.count());
 
 	return 0;
 }
@@ -461,8 +461,8 @@ int main()
 	p2::string nombre = p2::ruta::obtener_nombre_archivo("datos/personaje.bin");
 	p2::string ruta = p2::ruta::cambiar_extension("datos/personaje.bin", "json");
 
-	std::printf("Archivo: %s\\n", nombre.c_str());
-	std::printf("Nueva ruta: %s\\n", ruta.c_str());
+	std::printf("Archivo: %s\n", nombre.c_str());
+	std::printf("Nueva ruta: %s\n", ruta.c_str());
 	return 0;
 }
 ```
