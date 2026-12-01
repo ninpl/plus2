@@ -257,8 +257,9 @@ namespace p2
 		}
 
 		m_mode = mode;
-		m_size = size();
 		m_readData.clear();
+		try { m_size = size(); }
+		catch (...) { cerrar_sin_excepcion(); throw; }
 	}
 
 	void archivo::close()
@@ -333,11 +334,10 @@ namespace p2
 		const size_t escritos = std::fwrite(buffer, 1, tamano, m_fh);
 		if (escritos < tamano && std::ferror(m_fh)) throw excepcion_archivo(errno);
 		const detalle::desplazamiento_archivo posicion = detalle::obtener_posicion(m_fh);
-		if (posicion >= 0 && static_cast<uint64_t>(posicion) > static_cast<uint64_t>(m_size)) {
-			if (static_cast<uint64_t>(posicion) > static_cast<uint64_t>((std::numeric_limits<size_t>::max)()))
-				throw excepcion_archivo(EOVERFLOW, "La posicion del archivo excede la capacidad de size_t");
-			m_size = static_cast<size_t>(posicion);
-		}
+		if (posicion < 0) throw excepcion_archivo(errno);
+		if (static_cast<uintmax_t>(posicion) > static_cast<uintmax_t>((std::numeric_limits<size_t>::max)()))
+			throw excepcion_archivo(EOVERFLOW, "La posicion del archivo excede la capacidad de size_t");
+		if (static_cast<size_t>(posicion) > m_size) m_size = static_cast<size_t>(posicion);
 		return escritos;
 	}
 
@@ -357,7 +357,9 @@ namespace p2
 			if (caracter == '\n') break;
 			if (caracter == '\r') {
 				const int siguiente = std::fgetc(m_fh);
-				if (siguiente != '\n' && siguiente != EOF) std::ungetc(siguiente, m_fh);
+				if (siguiente == EOF && std::ferror(m_fh)) throw excepcion_archivo(errno);
+				if (siguiente != '\n' && siguiente != EOF && std::ungetc(siguiente, m_fh) == EOF)
+					throw excepcion_archivo(errno);
 				break;
 			}
 			m_readData.push_back(static_cast<char>(caracter));
@@ -406,8 +408,11 @@ namespace p2
 		const int resultado = std::vfprintf(m_fh, formato, argumentos);
 		va_end(argumentos);
 		if (resultado < 0) throw excepcion_archivo(errno);
-		const long posicion = std::ftell(m_fh);
-		if (posicion >= 0 && static_cast<size_t>(posicion) > m_size) m_size = static_cast<size_t>(posicion);
+		const detalle::desplazamiento_archivo posicion = detalle::obtener_posicion(m_fh);
+		if (posicion < 0) throw excepcion_archivo(errno);
+		if (static_cast<uintmax_t>(posicion) > static_cast<uintmax_t>((std::numeric_limits<size_t>::max)()))
+			throw excepcion_archivo(EOVERFLOW, "La posicion del archivo excede la capacidad de size_t");
+		if (static_cast<size_t>(posicion) > m_size) m_size = static_cast<size_t>(posicion);
 	}
 
 	bool archivo_existe(const char* filename)
@@ -422,7 +427,10 @@ namespace p2
 		if (filename == nullptr || *filename == '\0') return 0;
 		std::error_code error;
 		const auto tamano = std::filesystem::file_size(std::filesystem::u8path(filename), error);
-		return error ? 0 : static_cast<size_t>(tamano);
+		if (error) return 0;
+		if (tamano > static_cast<uintmax_t>((std::numeric_limits<size_t>::max)()))
+			throw excepcion_archivo(EOVERFLOW, "El tamaño del archivo excede la capacidad de size_t");
+		return static_cast<size_t>(tamano);
 	}
 }
 
