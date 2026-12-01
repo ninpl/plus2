@@ -1,9 +1,43 @@
 #pragma once
 
 #include <cstddef>
+#include <utility>
 
 namespace p2
 {
+	namespace detalle
+	{
+		template<typename TExcepcion, typename TFuncion>
+		inline bool lanzar_esperado(TFuncion&& funcion)
+		{
+			try {
+				std::forward<TFuncion>(funcion)();
+			}
+			catch (const TExcepcion&) {
+				return true;
+			}
+			catch (...) {
+				return false;
+			}
+			return false;
+		}
+
+		template<typename TExcepcion, typename TFuncion, typename TEsperado>
+		inline bool lanzar_igual(TFuncion&& funcion, TEsperado&& esperado)
+		{
+			try {
+				std::forward<TFuncion>(funcion)();
+			}
+			catch (const TExcepcion& excepcion) {
+				return excepcion == std::forward<TEsperado>(esperado)();
+			}
+			catch (...) {
+				return false;
+			}
+			return false;
+		}
+	}
+
 	/// Reinicia los contadores de la batería de pruebas.
 	void pruebas_comenzar();
 
@@ -29,25 +63,13 @@ namespace p2
 	p2::verificar_prueba(static_cast<bool>(condicion), #condicion, __FILE__, __LINE__)
 
 #define P2_TEST_DEBE_LANZAR(codigo, tipo) do { \
-	bool p2_excepcion_capturada = false; \
-	try { \
-		codigo; \
-	} \
-	catch (const tipo&) { \
-		p2_excepcion_capturada = true; \
-	} \
-	p2::verificar_prueba(p2_excepcion_capturada, #codigo " debe lanzar " #tipo, __FILE__, __LINE__); \
+	p2::verificar_prueba(p2::detalle::lanzar_esperado<tipo>([&]() { codigo; }), \
+		#codigo " debe lanzar " #tipo, __FILE__, __LINE__); \
 } while (0)
 
 #define P2_TEST_DEBE_LANZAR_IGUAL(codigo, tipo, esperado) do { \
-	bool p2_excepcion_capturada = false; \
-	try { \
-		codigo; \
-	} \
-	catch (const tipo& p2_excepcion) { \
-		p2_excepcion_capturada = (p2_excepcion == (esperado)); \
-	} \
-	p2::verificar_prueba(p2_excepcion_capturada, #codigo " debe lanzar " #tipo " con el valor esperado", __FILE__, __LINE__); \
+	p2::verificar_prueba(p2::detalle::lanzar_igual<tipo>([&]() { codigo; }, [&]() { return (esperado); }), \
+		#codigo " debe lanzar " #tipo " con el valor esperado", __FILE__, __LINE__); \
 } while (0)
 
 #ifdef P2_IMPL
