@@ -68,6 +68,13 @@ bool prueba_ref()
 		P2_VERIFICAR(referencia.count() == 2);
 		asignada = asignada;
 		P2_VERIFICAR(referencia.count() == 2);
+		{
+			p2::ref<Foo> aliasMismoControl = referencia;
+			P2_VERIFICAR(referencia.count() == 3);
+			asignada = aliasMismoControl;
+			P2_VERIFICAR(referencia.count() == 3);
+		}
+		P2_VERIFICAR(referencia.count() == 2);
 
 		p2::ref<Foo> movida(std::move(asignada));
 		P2_VERIFICAR(asignada.ptr() == nullptr);
@@ -90,6 +97,13 @@ bool prueba_ref()
 		P2_VERIFICAR(instancias_foo == 1);
 		P2_VERIFICAR(referencia.count() == 1);
 		P2_VERIFICAR(referencia->num == 0);
+
+		p2::ref<Foo> copiaAnterior = referencia;
+		referencia.reset(new Foo);
+		P2_VERIFICAR(instancias_foo == 2);
+		P2_VERIFICAR(copiaAnterior.count() == 1 && referencia.count() == 1);
+		copiaAnterior.reset();
+		P2_VERIFICAR(instancias_foo == 1);
 	}
 
 	P2_VERIFICAR(instancias_foo == 0);
