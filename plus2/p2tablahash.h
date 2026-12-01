@@ -56,8 +56,6 @@ namespace p2
 		const uint64_t& hash() const { return m_hash; }
 		const TKey& key() const { return m_key; }
 		TValue& value() { return m_value; }
-
-		const TKey& key() const { return m_key; }
 		const TValue& value() const { return m_value; }
 	};
 
