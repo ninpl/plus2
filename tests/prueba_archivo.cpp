@@ -77,6 +77,23 @@ bool prueba_archivo()
 	}
 
 	{
+		p2::archivo parcial(rutaBinaria);
+		parcial.open(p2::modo_archivo::lectura);
+		parcial.set_pos(parcial.size() - 2);
+		uint32_t destino = 0xAABBCCDD;
+		bool lecturaIncompleta = false;
+		try { parcial.read(destino); }
+		catch (const p2::excepcion_archivo&) { lecturaIncompleta = true; }
+		P2_VERIFICAR(lecturaIncompleta);
+		P2_VERIFICAR(destino == 0xAABBCCDD);
+		parcial.close();
+
+		size_t tamanoCerrado = 123;
+		P2_VERIFICAR(parcial.readtoend(&tamanoCerrado) == nullptr);
+		P2_VERIFICAR(tamanoCerrado == 0);
+	}
+
+	{
 		p2::archivo abierto(rutaBinaria);
 		abierto.open(p2::modo_archivo::lectura);
 		bool modoInvalidoConRuta = false;
