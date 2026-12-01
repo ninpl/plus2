@@ -1,5 +1,6 @@
 #include <cstdio>
 #include <utility>
+#include <type_traits>
 #include "p2string.h"
 #include "p2conj.h"
 
@@ -31,6 +32,12 @@ namespace
 		static uint64_t hash(const ElementoConjunto& valor) { return static_cast<uint64_t>(valor.num); }
 	};
 }
+
+using entrada_prueba_conj = p2::conj<int>::entry;
+static_assert(std::is_const_v<std::remove_reference_t<decltype(std::declval<entrada_prueba_conj&>().hash())>>,
+	"Los hashes de p2::conj deben ser inmutables");
+static_assert(std::is_const_v<std::remove_reference_t<decltype(std::declval<entrada_prueba_conj&>().value())>>,
+	"Los valores de p2::conj deben ser inmutables");
 
 bool prueba_conj()
 {
