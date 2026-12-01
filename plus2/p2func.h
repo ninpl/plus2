@@ -63,6 +63,16 @@ namespace p2
 		template<typename TFunc>
 		using tipo_funcion = std::decay_t<TFunc>;
 
+		template<typename TFunc>
+		base_type* crear(TFunc&& funcion)
+		{
+			using almacenada = tipo_funcion<TFunc>;
+			if constexpr (std::is_pointer_v<almacenada> || std::is_member_function_pointer_v<almacenada>) {
+				if (funcion == nullptr) return nullptr;
+			}
+			return new detalle::func_modelo<almacenada, TResult, TArgs...>(std::forward<TFunc>(funcion));
+		}
+
 	public:
 		func() noexcept : m_funcion(nullptr) {}
 		func(std::nullptr_t) noexcept : m_funcion(nullptr) {}
@@ -71,7 +81,7 @@ namespace p2
 			typename = std::enable_if_t<!std::is_same_v<TAlmacenada, func> &&
 				std::is_copy_constructible_v<TAlmacenada> &&
 				std::is_invocable_r_v<TResult, TAlmacenada&, TArgs...>>>
-		func(TFunc&& funcion) : m_funcion(new detalle::func_modelo<TAlmacenada, TResult, TArgs...>(std::forward<TFunc>(funcion))) {}
+		func(TFunc&& funcion) : m_funcion(crear(std::forward<TFunc>(funcion))) {}
 
 		func(const func& otra) : m_funcion(otra.m_funcion != nullptr ? otra.m_funcion->clonar() : nullptr) {}
 
@@ -112,7 +122,7 @@ namespace p2
 				std::is_invocable_r_v<TResult, TAlmacenada&, TArgs...>>>
 		func& operator=(TFunc&& funcion)
 		{
-			base_type* nueva = new detalle::func_modelo<TAlmacenada, TResult, TArgs...>(std::forward<TFunc>(funcion));
+			base_type* nueva = crear(std::forward<TFunc>(funcion));
 			liberar();
 			m_funcion = nueva;
 			return *this;
