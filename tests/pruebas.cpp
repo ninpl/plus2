@@ -1,7 +1,10 @@
 #include <cstdio>
 
-int main() {
-    std::puts("[INFO] Bateria de pruebas de Plus2 inicializada.");
-    std::puts("[INFO] Todavia no hay pruebas implementadas.");
-    return 0;
+bool prueba_string();
+
+int main()
+{
+	const bool cadenaCorrecta = prueba_string();
+	std::puts(cadenaCorrecta ? "[OK] p2string" : "[ERROR] p2string");
+	return cadenaCorrecta ? 0 : 1;
 }
