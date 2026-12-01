@@ -109,6 +109,33 @@ bool prueba_tablahash()
 	P2_VERIFICAR(insercionOrdenada[5] == 50);
 	P2_VERIFICAR(insercionOrdenada[10] == 100);
 
+	p2::tabla_hash<int, int> aliasSinOrden;
+	aliasSinOrden.add_unsorted(5, 50);
+	aliasSinOrden.add_unsorted(aliasSinOrden.at(0).key(), aliasSinOrden.at(0).value());
+	P2_VERIFICAR(aliasSinOrden.len() == 2);
+	P2_VERIFICAR(aliasSinOrden.at(1).key() == 5 && aliasSinOrden.at(1).value() == 50);
+
+	p2::tabla_hash<int, int> aliasSoloClave;
+	aliasSoloClave.add_unsorted(3, 30);
+	aliasSoloClave.add_unsorted(aliasSoloClave.at(0).key());
+	P2_VERIFICAR(aliasSoloClave.len() == 2);
+	P2_VERIFICAR(aliasSoloClave.at(1).key() == 3);
+
+	p2::tabla_hash<int, int> aliasOrdenado;
+	aliasOrdenado.add_unsorted(5, 50);
+	aliasOrdenado.add_unsorted(3, 30);
+	aliasOrdenado.add(1, aliasOrdenado.at(0).value());
+	P2_VERIFICAR(aliasOrdenado[1] == 50);
+
+	p2::tabla_hash<int, int> aliasClaveOrden;
+	aliasClaveOrden.add_unsorted(5, 50);
+	aliasClaveOrden.add_unsorted(3, 30);
+	bool claveDuplicadaAlias = false;
+	try { aliasClaveOrden.add(aliasClaveOrden.at(0).key(), 77); }
+	catch (p2::excepcion_tablahash) { claveDuplicadaAlias = true; }
+	P2_VERIFICAR(claveDuplicadaAlias);
+	P2_VERIFICAR(aliasClaveOrden.len() == 2);
+
 	p2::tabla_hash<int, int, HashColision> colisiones;
 	colisiones.add(10) = 100;
 	colisiones.add(20) = 200;
