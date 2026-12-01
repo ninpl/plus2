@@ -468,3 +468,40 @@ int main()
 ```
 
 Las funciones no acceden al sistema de archivos ni comprueban si las rutas existen. Solo manipulan sus componentes como texto.
+
+
+## `plus2/p2test.h` — Pruebas unitarias
+
+Proporciona un pequeño sistema de pruebas para registrar grupos, evaluar expresiones y obtener un resumen de los resultados.
+
+Incluye:
+
+- Inicio y reinicio de la batería mediante `pruebas_comenzar`.
+- Organización por grupos con `grupo_pruebas`.
+- Comprobaciones con la macro `P2_TEST`.
+- Verificación de excepciones con `P2_TEST_DEBE_LANZAR` y `P2_TEST_DEBE_LANZAR_IGUAL`.
+- Recuento de grupos, pruebas aprobadas y fallidas.
+- Código de salida mediante `resultado_pruebas`.
+
+La implementación se activa con `P2_IMPL`, definida en una sola unidad de traducción. Las macros registran automáticamente la expresión, el archivo y la línea de cada comprobación.
+
+### Ejemplo
+
+```cpp
+#include <stdexcept>
+#include <p2test.h>
+
+int main()
+{
+	p2::pruebas_comenzar();
+	p2::grupo_pruebas("Matematicas");
+
+	P2_TEST(2 + 2 == 4);
+	P2_TEST_DEBE_LANZAR(throw std::runtime_error("error"), std::runtime_error);
+
+	p2::pruebas_terminar();
+	return p2::resultado_pruebas();
+}
+```
+
+Este sistema no sustituye un framework de pruebas externo completo. Está pensado para mantener pruebas pequeñas y autocontenidas dentro de Plus2.
