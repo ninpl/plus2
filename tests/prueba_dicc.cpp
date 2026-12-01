@@ -1,4 +1,6 @@
 #include <cstdio>
+#include <type_traits>
+#include <utility>
 #include <utility>
 #include "p2dicc.h"
 #include "p2string.h"
@@ -26,6 +28,9 @@ namespace
 		return (izquierda.key() > derecha.key()) - (izquierda.key() < derecha.key());
 	}
 }
+
+static_assert(std::is_const_v<std::remove_reference_t<decltype(std::declval<p2::par_dicc<int, int>&>().key())>>,
+	"Las claves de p2::dicc deben ser inmutables una vez insertadas");
 
 bool prueba_dicc()
 {
