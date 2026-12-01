@@ -10,6 +10,7 @@ add_executable(pruebas_plus2
 	tests/pruebas.cpp
 	tests/implementacion.cpp
 	tests/prueba_string.cpp
+	tests/prueba_lista.cpp
 )
 
 target_include_directories(pruebas_plus2 PRIVATE
