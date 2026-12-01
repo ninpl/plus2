@@ -118,7 +118,7 @@ bool prueba_archivo()
 	{
 		p2::archivo texto(rutaTexto);
 		texto.open(p2::modo_archivo::lectura);
-		texto.set_pos(p2::tamano_archivo(rutaTexto) - 1);
+		texto.set_pos(p2::tamano_archivo(rutaTexto) - 8);
 		P2_VERIFICAR(std::strcmp(texto.readline(), "Linea 5") == 0);
 		texto.close();
 	}
