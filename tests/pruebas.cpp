@@ -6,6 +6,7 @@ bool prueba_dicc();
 bool prueba_ref();
 bool prueba_func();
 bool prueba_archivo();
+bool prueba_buffer();
 
 int main()
 {
@@ -28,6 +29,9 @@ int main()
 
 	if (prueba_archivo()) std::puts("[OK] p2archivo");
 	else { std::puts("[ERROR] p2archivo"); correcto = false; }
+
+	if (prueba_buffer()) std::puts("[OK] p2buffer");
+	else { std::puts("[ERROR] p2buffer"); correcto = false; }
 
 	return correcto ? 0 : 1;
 }
