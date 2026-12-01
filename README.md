@@ -40,7 +40,7 @@ NUNCA OMITIR / IGNORAR / EVITAR LEERME
 
 ## :octocat: ‎ <sup><sub><samp>¡HOLA! ¡GRACIAS POR VENIR!</samp></sub></sup>
      
-Plus2 es una colección de bibliotecas minimalistas, compuestas por un único archivo de cabecera, que implementan funcionalidades básicas. Todos los archivos de cabecera pueden incluirse de forma individual; no dependen unos de otros.
+Plus2 es una colección de bibliotecas minimalistas, compuestas por un único archivo de cabecera, que implementan funcionalidades básicas. Las cabeceras pueden incluirse individualmente y declaran sus dependencias directas. Por ejemplo, `p2ruta.h` incluye `p2string.h` para trabajar con `p2::string` y `p2::stringview`. Las implementaciones que lo requieren se activan definiendo `P2_IMPL` en una única unidad de traducción.
 
 ## 📦 Características previstas
 
@@ -503,3 +503,30 @@ El proyecto ahora es mantenido por [N9+](https://github.com/ninpl) con ayuda de 
 <pre align="center">
   <a href="#readme">VOLVER ARRIBA</a>
 </pre>
+
+
+## Verificación automática
+
+La integración continua compila y ejecuta la batería de pruebas con los tres compiladores principales:
+
+| Compilador | Entorno | Opciones |
+| --- | --- | --- |
+| GCC | Ubuntu | C++17, `-Wall -Wextra -Wpedantic` |
+| Clang | Ubuntu | C++17, `-Wall -Wextra -Wpedantic` |
+| MSVC | Windows | C++17, `/W4 /permissive- /EHsc` |
+
+También se ejecuta una compilación con GCC y **AddressSanitizer + UndefinedBehaviorSanitizer**, incluyendo detección de fugas.
+
+La batería actual contiene **493 comprobaciones** distribuidas entre las once cabeceras.
+
+### Ejecutar las pruebas localmente
+
+Se necesita CMake 3.31 o superior y un compilador C++17:
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release --output-on-failure --verbose
+```
+
+En Windows, CMake selecciona el generador de Visual Studio disponible. Para una configuración con MSVC desde una consola de desarrollador, se pueden ejecutar los mismos comandos.
