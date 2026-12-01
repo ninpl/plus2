@@ -217,3 +217,42 @@ int main()
 ```
 
 `p2::dicc` administra la vida de las claves y los valores. Sus búsquedas son lineales y las inserciones, ampliaciones y eliminaciones pueden invalidar referencias, punteros e iteradores.
+
+
+## `plus2/p2ref.h` — Referencias compartidas
+
+Proporciona `p2::ref<T>`, un puntero compartido que administra automáticamente la vida del objeto. Cada copia incrementa un contador y el objeto se destruye cuando se libera la última referencia.
+
+Incluye:
+
+- Construcción desde un puntero y asignación desde otro `ref`.
+- Copia y movimiento.
+- Acceso mediante `ptr`, `get`, `operator->` y `operator*`.
+- Consulta de referencias con `count`, `use_count` y `unique`.
+- Liberación y sustitución del objeto mediante `reset`.
+- Contador atómico para coordinar copias y liberaciones desde distintos hilos.
+
+### Ejemplo
+
+```cpp
+#include <cstdio>
+#include <p2ref.h>
+
+struct Objeto
+{
+	int valor = 42;
+};
+
+int main()
+{
+	p2::ref<Objeto> primero = new Objeto;
+	p2::ref<Objeto> segundo = primero;
+
+	std::printf("Valor: %d\\n", segundo->valor);
+	std::printf("Referencias: %d\\n", primero.count());
+
+	return 0;
+}
+```
+
+El contador de referencias es atómico, pero eso no convierte automáticamente en segura la modificación concurrente del objeto apuntado. El objeto se destruye mediante `delete`, por lo que el puntero debe ser compatible con esa forma de liberación.
