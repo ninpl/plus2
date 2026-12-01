@@ -80,7 +80,6 @@ namespace p2
 {
 	namespace detalle
 	{
-		static const char* nombre_grupo_pruebas = "Pruebas";
 		static size_t cantidad_grupos_pruebas = 0;
 		static size_t cantidad_pruebas = 0;
 		static size_t cantidad_pruebas_aprobadas = 0;
@@ -89,7 +88,6 @@ namespace p2
 
 	void pruebas_comenzar()
 	{
-		detalle::nombre_grupo_pruebas = "Pruebas";
 		detalle::cantidad_grupos_pruebas = 0;
 		detalle::cantidad_pruebas = 0;
 		detalle::cantidad_pruebas_aprobadas = 0;
@@ -98,8 +96,8 @@ namespace p2
 
 	void grupo_pruebas(const char* grupo)
 	{
-		detalle::nombre_grupo_pruebas = grupo != nullptr ? grupo : "Sin nombre";
-		std::printf("%s:\n", detalle::nombre_grupo_pruebas);
+		const char* nombre = grupo != nullptr ? grupo : "Sin nombre";
+		std::printf("%s:\n", nombre);
 		++detalle::cantidad_grupos_pruebas;
 	}
 
