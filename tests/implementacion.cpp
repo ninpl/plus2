@@ -3,3 +3,4 @@
 #include "p2archivo.h"
 #include "p2tablahash.h"
 #include "p2conj.h"
+#include "p2ruta.h"
