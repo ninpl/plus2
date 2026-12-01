@@ -93,6 +93,11 @@ bool prueba_dicc()
 	catch (p2::excepcion_dicc error) { duplicada = error == p2::excepcion_dicc::clave_duplicada; }
 	P2_VERIFICAR(duplicada);
 
+	bool duplicadaEnInicializador = false;
+	try { p2::dicc<int, int> duplicadas = { { 1, 10 }, { 1, 20 } }; }
+	catch (p2::excepcion_dicc error) { duplicadaEnInicializador = error == p2::excepcion_dicc::clave_duplicada; }
+	P2_VERIFICAR(duplicadaEnInicializador);
+
 	valores.set(10, 25);
 	P2_VERIFICAR(valores[10] == 25);
 	P2_VERIFICAR(valores.get_pair(10).key() == 10);
