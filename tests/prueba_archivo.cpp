@@ -142,6 +142,7 @@ bool prueba_archivo()
 	const char* rutaGrande = "plus2_archivo_grande.bin";
 	std::remove(rutaGrande);
 	const size_t posicionGrande = (static_cast<size_t>(2) << 30) + 16;
+	const size_t posicionFormato = posicionGrande + 128;
 	{
 		p2::archivo grande(rutaGrande);
 		grande.open(p2::modo_archivo::escritura);
@@ -150,9 +151,13 @@ bool prueba_archivo()
 		P2_VERIFICAR(grande.write(&marca, 1) == 1);
 		P2_VERIFICAR(grande.pos() == posicionGrande + 1);
 		P2_VERIFICAR(grande.size() == posicionGrande + 1);
+		grande.set_pos(posicionFormato);
+		grande.writeformat("Fmt:%d", 42);
+		P2_VERIFICAR(grande.pos() == posicionFormato + 6);
+		P2_VERIFICAR(grande.size() == posicionFormato + 6);
 		grande.close();
 	}
-	P2_VERIFICAR(p2::tamano_archivo(rutaGrande) == posicionGrande + 1);
+	P2_VERIFICAR(p2::tamano_archivo(rutaGrande) == posicionFormato + 6);
 	{
 		p2::archivo grande(rutaGrande);
 		grande.open(p2::modo_archivo::lectura);
@@ -160,6 +165,10 @@ bool prueba_archivo()
 		char marca = 0;
 		P2_VERIFICAR(grande.read(&marca, 1) == 1);
 		P2_VERIFICAR(marca == 'X');
+		grande.set_pos(posicionFormato);
+		char formato[7] = {};
+		P2_VERIFICAR(grande.read(formato, 6) == 6);
+		P2_VERIFICAR(std::strcmp(formato, "Fmt:42") == 0);
 		grande.close();
 	}
 	std::remove(rutaGrande);
