@@ -131,7 +131,7 @@ namespace p2
 		void clear() noexcept;
 	};
 
-	/// Vista no propietaria sobre una cadena terminada en nulo.
+	/// Vista no propietaria sobre un tramo de texto; su límite no tiene por qué terminar en nulo.
 	class stringview
 	{
 	private:
@@ -143,12 +143,15 @@ namespace p2
 		stringview(const char* texto);
 		stringview(const char* texto, size_t longitud);
 		stringview(const string& cadena);
+		stringview(string&& cadena) = delete;
+		stringview(const string&& cadena) = delete;
 		stringview(const stringview& otra);
 
 		stringview& operator=(const stringview& otra);
 		operator string() const;
 		operator const char*() const;
 		const char* c_str() const;
+		const char* data() const;
 		size_t len() const;
 		bool operator==(const char* texto) const;
 		bool operator!=(const char* texto) const;
@@ -198,6 +201,7 @@ namespace p2
 #include <limits>
 #include <memory>
 #include <new>
+#include <stdexcept>
 #include <utility>
 
 #if defined(_MSC_VER)
@@ -216,6 +220,33 @@ namespace p2
 	{
 		static constexpr size_t tamano_inicial = 24;
 
+		inline size_t sumar_tamano(size_t a, size_t b)
+		{
+			if (b > (std::numeric_limits<size_t>::max)() - a)
+				throw std::length_error("p2::string: tamaño excede el máximo representable");
+			return a + b;
+		}
+
+		inline size_t longitud_con_nulo(size_t longitud)
+		{
+			return sumar_tamano(longitud, 1);
+		}
+
+		inline bool normalizar_inicio(intptr_t inicio, size_t longitud, size_t& resultado) noexcept
+		{
+			if (inicio < 0) {
+				const uintmax_t desplazamiento = static_cast<uintmax_t>(-(inicio + 1)) + 1;
+				if (desplazamiento > static_cast<uintmax_t>(longitud)) return false;
+				resultado = longitud - static_cast<size_t>(desplazamiento);
+			}
+			else {
+				const uintmax_t indice = static_cast<uintmax_t>(inicio);
+				if (indice >= static_cast<uintmax_t>(longitud)) return false;
+				resultado = static_cast<size_t>(indice);
+			}
+			return resultado < longitud;
+		}
+
 		inline bool apunta_a_buffer(const char* texto, const char* buffer, size_t capacidad)
 		{
 			if (texto == nullptr || buffer == nullptr) return false;
@@ -231,7 +262,7 @@ namespace p2
 	string::string(const char* texto, size_t longitud) : string()
 	{
 		if (texto == nullptr) return;
-		ensure_memory(longitud + 1);
+		ensure_memory(detalle::longitud_con_nulo(longitud));
 		if (longitud != 0) std::memcpy(m_buffer, texto, longitud);
 		m_length = longitud;
 		m_buffer[m_length] = '\0';
@@ -286,7 +317,7 @@ namespace p2
 
 	int string::indexof(char caracter) const
 	{
-		if (m_buffer == nullptr) return -1;
+		if (m_buffer == nullptr || caracter == '\0') return -1;
 		const char* p = std::strchr(m_buffer, caracter);
 		return p != nullptr ? static_cast<int>(p - m_buffer) : -1;
 	}
@@ -351,19 +382,19 @@ namespace p2
 	string string::substr(intptr_t inicio) const
 	{
 		if (m_buffer == nullptr) return string("");
-		while (inicio < 0) inicio += static_cast<intptr_t>(m_length);
-		if (inicio < 0 || static_cast<size_t>(inicio) >= m_length) return string("");
-		return string(m_buffer + inicio);
+		size_t posicion = 0;
+		if (!detalle::normalizar_inicio(inicio, m_length, posicion)) return string("");
+		return string(m_buffer + posicion);
 	}
 
 	string string::substr(intptr_t inicio, intptr_t longitud) const
 	{
 		if (m_buffer == nullptr || longitud <= 0) return string("");
-		while (inicio < 0) inicio += static_cast<intptr_t>(m_length);
-		if (inicio < 0 || static_cast<size_t>(inicio) >= m_length) return string("");
-		const size_t disponible = m_length - static_cast<size_t>(inicio);
-		const size_t n = static_cast<size_t>(longitud) > disponible ? disponible : static_cast<size_t>(longitud);
-		return string(m_buffer + inicio, n);
+		size_t posicion = 0;
+		if (!detalle::normalizar_inicio(inicio, m_length, posicion)) return string("");
+		const size_t disponible = m_length - posicion;
+		const size_t n = static_cast<uintmax_t>(longitud) > static_cast<uintmax_t>(disponible) ? disponible : static_cast<size_t>(longitud);
+		return string(m_buffer + posicion, n);
 	}
 
 	void string::append(char caracter) { append(&caracter, 1); }
@@ -374,14 +405,22 @@ namespace p2
 		if (texto == nullptr || longitud == 0) return;
 		const bool interno = detalle::apunta_a_buffer(texto, m_buffer, m_allocSize);
 		const size_t desplazamiento = interno ? static_cast<size_t>(texto - m_buffer) : 0;
-		ensure_memory(m_length + longitud + 1);
+		const size_t nuevaLongitud = detalle::sumar_tamano(m_length, longitud);
+		ensure_memory(detalle::longitud_con_nulo(nuevaLongitud));
 		if (interno) texto = m_buffer + desplazamiento;
 		std::memmove(m_buffer + m_length, texto, longitud);
-		m_length += longitud;
+		m_length = nuevaLongitud;
 		m_buffer[m_length] = '\0';
 	}
 
-	void string::append(const char* texto, size_t inicio, size_t longitud) { if (texto != nullptr) append(texto + inicio, longitud); }
+	void string::append(const char* texto, size_t inicio, size_t longitud)
+	{
+		if (texto == nullptr || longitud == 0) return;
+		const size_t total = std::strlen(texto);
+		if (inicio >= total) return;
+		if (longitud > total - inicio) longitud = total - inicio;
+		append(texto + inicio, longitud);
+	}
 	void string::append(const string& otra) { append(otra.m_buffer, otra.m_length); }
 
 	void string::insert(const char* texto, size_t posicion) { if (texto != nullptr) insert(texto, posicion, std::strlen(texto)); }
@@ -391,10 +430,11 @@ namespace p2
 		if (texto == nullptr || longitud == 0 || posicion > m_length) return;
 		string copia;
 		if (detalle::apunta_a_buffer(texto, m_buffer, m_allocSize)) { copia = string(texto, longitud); texto = copia.c_str(); }
-		ensure_memory(m_length + longitud + 1);
+		const size_t nuevaLongitud = detalle::sumar_tamano(m_length, longitud);
+		ensure_memory(detalle::longitud_con_nulo(nuevaLongitud));
 		std::memmove(m_buffer + posicion + longitud, m_buffer + posicion, m_length - posicion + 1);
 		std::memcpy(m_buffer + posicion, texto, longitud);
-		m_length += longitud;
+		m_length = nuevaLongitud;
 	}
 
 	void string::remove(size_t posicion, size_t longitud)
@@ -443,9 +483,23 @@ namespace p2
 		if (formato == nullptr) return;
 		va_list args; va_start(args, formato);
 		va_list copia; va_copy(copia, args);
-		const int n = std::vsnprintf(nullptr, 0, formato, copia); va_end(copia);
-		if (n >= 0) { ensure_memory(static_cast<size_t>(n) + 1); std::vsnprintf(m_buffer, m_allocSize, formato, args); m_length = static_cast<size_t>(n); }
+		const int n = std::vsnprintf(nullptr, 0, formato, copia);
+		va_end(copia);
+		if (n < 0) { va_end(args); return; }
+
+		const size_t tamano = static_cast<size_t>(n) + 1;
+		std::unique_ptr<char, decltype(&std::free)> temporal(
+			static_cast<char*>(std::malloc(tamano)), &std::free);
+		if (!temporal) { va_end(args); throw std::bad_alloc(); }
+
+		const int escritos = std::vsnprintf(temporal.get(), tamano, formato, args);
 		va_end(args);
+		if (escritos < 0 || escritos > n) return;
+
+		const size_t longitud = static_cast<size_t>(escritos);
+		ensure_memory(detalle::longitud_con_nulo(longitud));
+		std::memmove(m_buffer, temporal.get(), longitud + 1);
+		m_length = longitud;
 	}
 
 	void string::appendf(const char* formato, ...)
@@ -533,7 +587,7 @@ namespace p2
 		return m_buffer != nullptr && indice >= 0 && static_cast<size_t>(indice) < m_length ? m_buffer[indice] : nulo;
 	}
 
-	void string::set_length_unsafe(size_t longitud) { ensure_memory(longitud + 1); m_length = longitud; m_buffer[m_length] = '\0'; }
+	void string::set_length_unsafe(size_t longitud) { ensure_memory(detalle::longitud_con_nulo(longitud)); m_length = longitud; m_buffer[m_length] = '\0'; }
 
 	void string::ensure_memory(size_t tamano)
 	{
@@ -567,9 +621,12 @@ namespace p2
 		va_list copia; va_copy(copia, args);
 		const int n = std::vsnprintf(nullptr, 0, formato, copia); va_end(copia);
 		if (n >= 0) {
-			r.ensure_memory(static_cast<size_t>(n) + 1);
-			std::vsnprintf(const_cast<char*>(r.c_str()), r.allocsize(), formato, args);
-			r.set_length_unsafe(static_cast<size_t>(n));
+			try {
+				r.ensure_memory(static_cast<size_t>(n) + 1);
+				const int escritos = std::vsnprintf(const_cast<char*>(r.c_str()), r.allocsize(), formato, args);
+				if (escritos >= 0) r.set_length_unsafe(static_cast<size_t>(escritos));
+			}
+			catch (...) { va_end(args); throw; }
 		}
 		va_end(args);
 		return r;
@@ -585,7 +642,7 @@ namespace p2
 			const char* actual = texto;
 			while (true) {
 				const char* p = std::strstr(actual, separador);
-				if (p == nullptr || (limite > 0 && m_length + 1 >= static_cast<size_t>(limite))) { add(actual, std::strlen(actual)); break; }
+				if (p == nullptr || (limite > 0 && m_length >= static_cast<size_t>(limite - 1))) { add(actual, std::strlen(actual)); break; }
 				add(actual, static_cast<size_t>(p - actual));
 				actual = p + n;
 				if (*actual == '\0') { add("", 0); break; }
@@ -663,11 +720,15 @@ namespace p2
 
 	void stringsplit::add(const char* texto, size_t longitud)
 	{
-		char* elemento = static_cast<char*>(std::malloc(longitud + 1));
+		const size_t tamanoElemento = detalle::longitud_con_nulo(longitud);
+		const size_t cantidad = detalle::sumar_tamano(m_length, 1);
+		if (cantidad > (std::numeric_limits<size_t>::max)() / sizeof(char*))
+			throw std::length_error("p2::stringsplit: demasiados elementos");
+		char* elemento = static_cast<char*>(std::malloc(tamanoElemento));
 		if (elemento == nullptr) throw std::bad_alloc();
 		if (longitud != 0) std::memcpy(elemento, texto, longitud);
 		elemento[longitud] = '\0';
-		char** nuevo = static_cast<char**>(std::realloc(m_buffer, (m_length + 1) * sizeof(char*)));
+		char** nuevo = static_cast<char**>(std::realloc(m_buffer, cantidad * sizeof(char*)));
 		if (nuevo == nullptr) { std::free(elemento); throw std::bad_alloc(); }
 		m_buffer = nuevo;
 		m_buffer[m_length++] = elemento;
@@ -684,6 +745,7 @@ namespace p2
 	const char* stringview::c_str() const { return m_texto; }
 	size_t stringview::len() const { return m_length; }
 	bool stringview::operator==(const char* texto) const { return texto == nullptr ? m_length == 0 : std::strlen(texto) == m_length && std::memcmp(m_texto, texto, m_length) == 0; }
+	const char* stringview::data() const { return m_texto; }
 	bool stringview::operator!=(const char* texto) const { return !(*this == texto); }
 
 #if defined(_MSC_VER)
