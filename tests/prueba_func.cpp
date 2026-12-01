@@ -81,6 +81,7 @@ bool prueba_func()
 	p2::func<int()> vacia;
 	P2_VERIFICAR(vacia() == 0);
 
+	bool excepcion = false;
 	p2::func<SinValorPredeterminado()> vaciaSinValor;
 	excepcion = false;
 	try { (void)vaciaSinValor(); }
