@@ -151,9 +151,10 @@ namespace p2
 		template<typename TValor>
 		TValue& agregar_ordenado(const TKey& clave, TValor&& valor)
 		{
-			ordenar_si_necesario();
 			const uint64_t hash = THasher::hash(clave);
-			if (buscar_indice(clave, hash) != -1) throw excepcion_tablahash::clave_duplicada;
+			entry nuevaEntrada(hash, clave, std::forward<TValor>(valor));
+			ordenar_si_necesario();
+			if (buscar_indice(nuevaEntrada.key(), hash) != -1) throw excepcion_tablahash::clave_duplicada;
 
 			auto posicion = std::upper_bound(m_entries.begin(), m_entries.end(), hash,
 				[](uint64_t valorHash, const entry& elemento) { return valorHash < elemento.hash(); });
@@ -161,7 +162,6 @@ namespace p2
 			if (m_entries.size() == m_entries.max_size())
 				throw std::length_error("p2::tabla_hash: tamaño máximo excedido");
 
-			entry nuevaEntrada(hash, clave, std::forward<TValor>(valor));
 			if (indice == m_entries.size()) {
 				m_entries.emplace_back(std::move_if_noexcept(nuevaEntrada));
 				return m_entries.back().value();
@@ -223,7 +223,8 @@ namespace p2
 		TValue& add_unsorted(const TKey& clave)
 		{
 			const uint64_t hash = THasher::hash(clave);
-			m_entries.emplace_back(hash, clave, TValue{});
+			entry nuevaEntrada(hash, clave, TValue{});
+			m_entries.emplace_back(std::move_if_noexcept(nuevaEntrada));
 			m_ordenada = false;
 			return m_entries.back().value();
 		}
@@ -231,7 +232,8 @@ namespace p2
 		void add_unsorted(const TKey& clave, const TValue& valor)
 		{
 			const uint64_t hash = THasher::hash(clave);
-			m_entries.emplace_back(hash, clave, valor);
+			entry nuevaEntrada(hash, clave, valor);
+			m_entries.emplace_back(std::move_if_noexcept(nuevaEntrada));
 			m_ordenada = false;
 		}
 
