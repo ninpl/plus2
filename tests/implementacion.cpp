@@ -4,3 +4,4 @@
 #include "p2tablahash.h"
 #include "p2conj.h"
 #include "p2ruta.h"
+#include "p2test.h"
