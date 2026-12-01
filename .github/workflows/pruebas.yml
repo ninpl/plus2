@@ -1,0 +1,57 @@
+name: Pruebas Plus2
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    name: Pruebas C++17 (GCC)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v7.0.1
+
+      - name: Preparar directorio de compilacion
+        run: mkdir -p build
+
+      - name: Compilar bateria de pruebas
+        run: >
+          g++ -std=c++17
+          -Wall -Wextra -Wpedantic
+          -O2
+          -Iplus2
+          tests/*.cpp
+          -o build/pruebas_plus2
+
+      - name: Ejecutar bateria de pruebas
+        shell: bash
+        run: |
+          set +e
+          ./build/pruebas_plus2 > build/resultados.txt 2>&1
+          estado=$?
+
+          cat build/resultados.txt
+
+          {
+            echo "## Resultados de las pruebas Plus2"
+            echo
+            echo "## Compilación"
+            echo "La batería de pruebas se ha compilado con C++17 y GCC."
+            echo
+            echo "## Ejecución"
+            echo '```text'
+            cat build/resultados.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          exit "$estado"
