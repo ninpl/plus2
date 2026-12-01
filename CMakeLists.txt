@@ -15,6 +15,7 @@ add_executable(pruebas_plus2
 	tests/prueba_ref.cpp
 	tests/prueba_func.cpp
 	tests/prueba_archivo.cpp
+	tests/prueba_buffer.cpp
 )
 
 target_include_directories(pruebas_plus2 PRIVATE
