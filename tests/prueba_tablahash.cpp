@@ -1,0 +1,171 @@
+#include <cstdio>
+#include <cstdint>
+#include <utility>
+#include "p2string.h"
+#include "p2tablahash.h"
+
+namespace
+{
+	struct HashColision
+	{
+		static uint64_t hash(int) { return 7; }
+	};
+
+	int instancias_foo_tablahash = 0;
+
+	struct FooTablaHash
+	{
+		int num;
+
+		FooTablaHash() : num(0) { ++instancias_foo_tablahash; }
+		FooTablaHash(const FooTablaHash& otro) : num(otro.num) { ++instancias_foo_tablahash; }
+		FooTablaHash(FooTablaHash&& otro) noexcept : num(otro.num) { otro.num = -1; ++instancias_foo_tablahash; }
+		~FooTablaHash() { --instancias_foo_tablahash; }
+
+		FooTablaHash& operator=(const FooTablaHash& otro) { num = otro.num; return *this; }
+		FooTablaHash& operator=(FooTablaHash&& otro) noexcept { num = otro.num; otro.num = -1; return *this; }
+	};
+}
+
+bool prueba_tablahash()
+{
+	bool correcto = true;
+	int total = 0;
+	int fallidas = 0;
+
+#define P2_VERIFICAR(condicion) do { \
+	++total; \
+	if (!(condicion)) { \
+		++fallidas; \
+		std::printf("[ERROR] %s:%d: %s\n", __FILE__, __LINE__, #condicion); \
+	} \
+} while (0)
+
+	p2::tabla_hash<p2::string, p2::string> tabla;
+	P2_VERIFICAR(tabla.len() == 0);
+	P2_VERIFICAR(tabla.empty());
+	P2_VERIFICAR(tabla.index_of("foo") == -1);
+
+	tabla["foo"] = "FOO";
+	tabla["bar"] = "BAR";
+	P2_VERIFICAR(tabla.len() == 2);
+	P2_VERIFICAR(tabla.index_of("foo") >= 0);
+	P2_VERIFICAR(tabla["foo"] == "FOO");
+	P2_VERIFICAR(tabla["bar"] == "BAR");
+	P2_VERIFICAR(tabla.contains("foo"));
+	P2_VERIFICAR(!tabla.contains("missing"));
+
+	p2::string valor;
+	P2_VERIFICAR(tabla.get("bar", valor));
+	P2_VERIFICAR(valor == "BAR");
+	P2_VERIFICAR(!tabla.get("missing", valor));
+
+	bool duplicada = false;
+	try { tabla.add(p2::string("bar")); }
+	catch (p2::excepcion_tablahash error) { duplicada = error == p2::excepcion_tablahash::clave_duplicada; }
+	P2_VERIFICAR(duplicada);
+	P2_VERIFICAR(tabla.len() == 2);
+
+	for (auto& par : tabla) par.value() = "FUBAR";
+	P2_VERIFICAR(tabla["foo"] == "FUBAR");
+	P2_VERIFICAR(tabla["bar"] == "FUBAR");
+
+	tabla.remove("foo");
+	P2_VERIFICAR(tabla.index_of("bar") >= 0);
+	P2_VERIFICAR(tabla.index_of("foo") == -1);
+	tabla.clear();
+	P2_VERIFICAR(tabla.len() == 0);
+	P2_VERIFICAR(tabla.empty());
+
+	p2::tabla_hash<const char*, int64_t> cadenas;
+	cadenas.set("id", 0);
+	cadenas.set("name", 1);
+	char claveId[] = "id";
+	P2_VERIFICAR(cadenas.contains(claveId));
+	P2_VERIFICAR(cadenas[claveId] == 0);
+	P2_VERIFICAR(cadenas["name"] == 1);
+
+	p2::tabla_hash<int, int, HashColision> colisiones;
+	colisiones.add(10) = 100;
+	colisiones.add(20) = 200;
+	P2_VERIFICAR(colisiones.len() == 2);
+	P2_VERIFICAR(colisiones[10] == 100);
+	P2_VERIFICAR(colisiones[20] == 200);
+	P2_VERIFICAR(colisiones.index_of(10) != colisiones.index_of(20));
+
+	duplicada = false;
+	try { colisiones.add(10); }
+	catch (p2::excepcion_tablahash error) { duplicada = error == p2::excepcion_tablahash::clave_duplicada; }
+	P2_VERIFICAR(duplicada);
+
+	colisiones.set(20, 250);
+	P2_VERIFICAR(colisiones[20] == 250);
+	colisiones.remove(10);
+	P2_VERIFICAR(!colisiones.contains(10));
+	P2_VERIFICAR(colisiones[20] == 250);
+
+	bool claveInexistente = false;
+	try { colisiones.remove(999); }
+	catch (p2::excepcion_tablahash error) { claveInexistente = error == p2::excepcion_tablahash::clave_inexistente; }
+	P2_VERIFICAR(claveInexistente);
+
+	bool indiceInvalido = false;
+	try { colisiones.at(99); }
+	catch (p2::excepcion_tablahash error) { indiceInvalido = error == p2::excepcion_tablahash::indice_fuera_de_rango; }
+	P2_VERIFICAR(indiceInvalido);
+
+	p2::tabla_hash<float, int> flotantes;
+	flotantes[0.0f] = 10;
+	P2_VERIFICAR(flotantes[-0.0f] == 10);
+
+	{
+		p2::tabla_hash<int, FooTablaHash> objetos;
+		P2_VERIFICAR(instancias_foo_tablahash == 0);
+		objetos.add(10).num = 20;
+		P2_VERIFICAR(instancias_foo_tablahash == 1);
+		objetos.add(20).num = 40;
+		P2_VERIFICAR(instancias_foo_tablahash == 2);
+		P2_VERIFICAR(objetos[10].num == 20);
+		P2_VERIFICAR(objetos[20].num == 40);
+
+		p2::tabla_hash<int, FooTablaHash> copia(objetos);
+		P2_VERIFICAR(instancias_foo_tablahash == 4);
+		copia.clear();
+		P2_VERIFICAR(instancias_foo_tablahash == 2);
+
+		objetos.remove_at(0);
+		P2_VERIFICAR(instancias_foo_tablahash == 1);
+	}
+
+	P2_VERIFICAR(instancias_foo_tablahash == 0);
+
+	{
+		p2::tabla_hash<int, FooTablaHash> desordenada;
+		desordenada.add_unsorted(10).num = 20;
+		desordenada.add_unsorted(5).num = 40;
+		P2_VERIFICAR(desordenada.len() == 2);
+		P2_VERIFICAR(desordenada.at(0).hash() == 10);
+		P2_VERIFICAR(desordenada.index_of(5) >= 0);
+		desordenada.sort();
+		P2_VERIFICAR(desordenada.at(0).hash() == 5);
+		P2_VERIFICAR(desordenada.index_of(10) >= 0);
+	}
+
+	P2_VERIFICAR(instancias_foo_tablahash == 0);
+
+	p2::tabla_hash<int, int> copiaTabla;
+	copiaTabla.add(1, 10);
+	copiaTabla.add(2, 20);
+	p2::tabla_hash<int, int> copiada = copiaTabla;
+	P2_VERIFICAR(copiada.len() == 2);
+	P2_VERIFICAR(copiada[2] == 20);
+	p2::tabla_hash<int, int> movida = std::move(copiada);
+	P2_VERIFICAR(movida.len() == 2);
+	P2_VERIFICAR(copiada.empty());
+
+#undef P2_VERIFICAR
+
+	correcto = fallidas == 0;
+	std::printf("[INFO] p2tablahash: %d comprobaciones, %d fallidas.\n", total, fallidas);
+	return correcto;
+}
