@@ -37,7 +37,7 @@ namespace p2
 		const char* c_str() const;
 		bool is_null() const;
 
-		/// Devuelve -1 si no encuentra el texto; lanza overflow_error si el índice no cabe en int.
+		/// `indexof` y `lastindexof` devuelven -1 si no encuentran el elemento y lanzan `std::overflow_error` si el índice no cabe en `int`.
 		int indexof(char caracter) const;
 		int indexof(const char* texto) const;
 		int lastindexof(char caracter) const;
@@ -558,9 +558,18 @@ namespace p2
 		return r;
 	}
 
-	int string::as_int() const { return m_buffer != nullptr ? std::atoi(m_buffer) : 0; }
+	int string::as_int() const
+	{
+		if (m_buffer == nullptr) return 0;
+		char* fin = nullptr;
+		const long valor = std::strtol(m_buffer, &fin, 10);
+		if (fin == m_buffer) return 0;
+		if (valor > (std::numeric_limits<int>::max)()) return (std::numeric_limits<int>::max)();
+		if (valor < (std::numeric_limits<int>::min)()) return (std::numeric_limits<int>::min)();
+		return static_cast<int>(valor);
+	}
 	int64_t string::as_large_int() const { return m_buffer != nullptr ? static_cast<int64_t>(std::strtoll(m_buffer, nullptr, 10)) : 0; }
-	uint32_t string::as_uint() const { return m_buffer != nullptr ? static_cast<uint32_t>(std::strtoul(m_buffer, nullptr, 10)) : 0; }
+	uint32_t string::as_uint() const { return m_buffer != nullptr ? static_cast<uint32_t>(std::strtoull(m_buffer, nullptr, 10)) : 0; }
 	uint64_t string::as_large_uint() const { return m_buffer != nullptr ? static_cast<uint64_t>(std::strtoull(m_buffer, nullptr, 10)) : 0; }
 	float string::as_float() const { return m_buffer != nullptr ? std::strtof(m_buffer, nullptr) : 0.0f; }
 	double string::as_double() const { return m_buffer != nullptr ? std::strtod(m_buffer, nullptr) : 0.0; }
