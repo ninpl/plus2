@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
 #include <cstdio>
 #include <cstring>
 #include <stdexcept>
@@ -151,6 +152,9 @@ namespace p2
 #include <filesystem>
 #include <limits>
 #include <utility>
+#if !defined(_WIN32)
+#include <sys/types.h>
+#endif
 
 #if defined(_WIN32)
 #include <cstdio>
@@ -158,6 +162,19 @@ namespace p2
 
 namespace p2
 {
+	namespace detalle
+	{
+#if defined(_WIN32)
+		using desplazamiento_archivo = __int64;
+		inline desplazamiento_archivo obtener_posicion(std::FILE* archivo) { return ::_ftelli64(archivo); }
+		inline int cambiar_posicion(std::FILE* archivo, desplazamiento_archivo posicion, int origen) { return ::_fseeki64(archivo, posicion, origen); }
+#else
+		using desplazamiento_archivo = off_t;
+		inline desplazamiento_archivo obtener_posicion(std::FILE* archivo) { return ::ftello(archivo); }
+		inline int cambiar_posicion(std::FILE* archivo, desplazamiento_archivo posicion, int origen) { return ::fseeko(archivo, posicion, origen); }
+#endif
+	}
+
 	archivo::archivo() noexcept
 		: m_mode(modo_archivo::ninguno), m_fh(nullptr), m_size(0), m_newlines(modo_salto_linea::lf) {}
 
@@ -257,13 +274,15 @@ namespace p2
 	size_t archivo::size()
 	{
 		if (m_fh == nullptr) return 0;
-		const long posicionActual = std::ftell(m_fh);
+		const detalle::desplazamiento_archivo posicionActual = detalle::obtener_posicion(m_fh);
 		if (posicionActual < 0) throw excepcion_archivo(errno);
-		if (std::fseek(m_fh, 0, SEEK_END) != 0) throw excepcion_archivo(errno);
-		const long final = std::ftell(m_fh);
+		if (detalle::cambiar_posicion(m_fh, 0, SEEK_END) != 0) throw excepcion_archivo(errno);
+		const detalle::desplazamiento_archivo final = detalle::obtener_posicion(m_fh);
 		const int error = errno;
-		if (std::fseek(m_fh, posicionActual, SEEK_SET) != 0) throw excepcion_archivo(errno);
+		if (detalle::cambiar_posicion(m_fh, posicionActual, SEEK_SET) != 0) throw excepcion_archivo(errno);
 		if (final < 0) throw excepcion_archivo(error);
+		if (static_cast<uint64_t>(final) > static_cast<uint64_t>((std::numeric_limits<size_t>::max)()))
+			throw excepcion_archivo(EOVERFLOW, "El tamaño del archivo excede la capacidad de size_t");
 		m_size = static_cast<size_t>(final);
 		return m_size;
 	}
@@ -284,16 +303,19 @@ namespace p2
 	void archivo::set_pos(size_t posicion)
 	{
 		if (m_fh == nullptr) return;
-		if (posicion > static_cast<size_t>((std::numeric_limits<long>::max)()))
+		if (static_cast<uint64_t>(posicion) > static_cast<uint64_t>((std::numeric_limits<detalle::desplazamiento_archivo>::max)()))
 			throw excepcion_archivo(EINVAL, "La posicion solicitada excede el limite del archivo");
-		if (std::fseek(m_fh, static_cast<long>(posicion), SEEK_SET) != 0) throw excepcion_archivo(errno);
+		if (detalle::cambiar_posicion(m_fh, static_cast<detalle::desplazamiento_archivo>(posicion), SEEK_SET) != 0)
+			throw excepcion_archivo(errno);
 	}
 
 	size_t archivo::pos() const
 	{
 		if (m_fh == nullptr) return 0;
-		const long posicion = std::ftell(m_fh);
+		const detalle::desplazamiento_archivo posicion = detalle::obtener_posicion(m_fh);
 		if (posicion < 0) throw excepcion_archivo(errno);
+		if (static_cast<uint64_t>(posicion) > static_cast<uint64_t>((std::numeric_limits<size_t>::max)()))
+			throw excepcion_archivo(EOVERFLOW, "La posicion del archivo excede la capacidad de size_t");
 		return static_cast<size_t>(posicion);
 	}
 
@@ -310,8 +332,12 @@ namespace p2
 		if (m_fh == nullptr || buffer == nullptr || tamano == 0) return 0;
 		const size_t escritos = std::fwrite(buffer, 1, tamano, m_fh);
 		if (escritos < tamano && std::ferror(m_fh)) throw excepcion_archivo(errno);
-		const long posicion = std::ftell(m_fh);
-		if (posicion >= 0 && static_cast<size_t>(posicion) > m_size) m_size = static_cast<size_t>(posicion);
+		const detalle::desplazamiento_archivo posicion = detalle::obtener_posicion(m_fh);
+		if (posicion >= 0 && static_cast<uint64_t>(posicion) > static_cast<uint64_t>(m_size)) {
+			if (static_cast<uint64_t>(posicion) > static_cast<uint64_t>((std::numeric_limits<size_t>::max)()))
+				throw excepcion_archivo(EOVERFLOW, "La posicion del archivo excede la capacidad de size_t");
+			m_size = static_cast<size_t>(posicion);
+		}
 		return escritos;
 	}
 
