@@ -519,7 +519,7 @@ La integración continua compila y ejecuta la batería de pruebas con los tres c
 
 También se ejecuta una compilación con GCC y **AddressSanitizer + UndefinedBehaviorSanitizer**, incluyendo detección de fugas.
 
-La batería actual contiene **514 comprobaciones** distribuidas entre las once cabeceras. La misma batería pasa en GCC, Clang y MSVC; la variante con GCC también se ejecuta con AddressSanitizer y UndefinedBehaviorSanitizer.
+La batería actual contiene **518 comprobaciones** distribuidas entre las once cabeceras. La misma batería pasa en GCC, Clang y MSVC; la variante con GCC también se ejecuta con AddressSanitizer y UndefinedBehaviorSanitizer.
 
 ### Ejecutar las pruebas localmente
 
