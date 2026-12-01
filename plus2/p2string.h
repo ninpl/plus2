@@ -274,7 +274,7 @@ namespace p2
 		const size_t total = std::strlen(texto);
 		if (inicio >= total || longitud == 0) { ensure_memory(1); m_buffer[0] = '\0'; return; }
 		if (longitud > total - inicio) longitud = total - inicio;
-		ensure_memory(longitud + 1);
+		ensure_memory(detalle::longitud_con_nulo(longitud));
 		std::memcpy(m_buffer, texto + inicio, longitud);
 		m_length = longitud;
 		m_buffer[m_length] = '\0';
@@ -293,7 +293,7 @@ namespace p2
 		if (texto == nullptr) { m_length = 0; if (m_buffer != nullptr) m_buffer[0] = '\0'; return *this; }
 		if (detalle::apunta_a_buffer(texto, m_buffer, m_allocSize)) { string copia(texto); return *this = copia; }
 		const size_t longitud = std::strlen(texto);
-		ensure_memory(longitud + 1);
+		ensure_memory(detalle::longitud_con_nulo(longitud));
 		std::memmove(m_buffer, texto, longitud + 1);
 		m_length = longitud;
 		return *this;
@@ -514,7 +514,7 @@ namespace p2
 		if (!temporal) { va_end(args); throw std::bad_alloc(); }
 		const int escritos = std::vsnprintf(temporal.get(), static_cast<size_t>(n) + 1, formato, args);
 		va_end(args);
-		if (escritos < 0) return;
+		if (escritos < 0 || escritos > n) return;
 		append(temporal.get(), static_cast<size_t>(escritos));
 	}
 
@@ -624,7 +624,7 @@ namespace p2
 			try {
 				r.ensure_memory(static_cast<size_t>(n) + 1);
 				const int escritos = std::vsnprintf(const_cast<char*>(r.c_str()), r.allocsize(), formato, args);
-				if (escritos >= 0) r.set_length_unsafe(static_cast<size_t>(escritos));
+				if (escritos >= 0 && escritos <= n) r.set_length_unsafe(static_cast<size_t>(escritos));
 			}
 			catch (...) { va_end(args); throw; }
 		}
