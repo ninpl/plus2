@@ -9,6 +9,7 @@ bool prueba_archivo();
 bool prueba_buffer();
 bool prueba_tablahash();
 bool prueba_conj();
+bool prueba_ruta();
 
 int main()
 {
@@ -40,6 +41,9 @@ int main()
 
 	if (prueba_conj()) std::puts("[OK] p2conj");
 	else { std::puts("[ERROR] p2conj"); correcto = false; }
+
+	if (prueba_ruta()) std::puts("[OK] p2ruta");
+	else { std::puts("[ERROR] p2ruta"); correcto = false; }
 
 	return correcto ? 0 : 1;
 }
