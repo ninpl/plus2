@@ -1,4 +1,5 @@
 #include <cstdio>
+#include <utility>
 #include "p2string.h"
 
 bool prueba_string()
@@ -80,6 +81,20 @@ bool prueba_string()
 	P2_VERIFICAR(partes.len() == 4);
 	P2_VERIFICAR(partes[0] == "a");
 	P2_VERIFICAR(partes[3] == "");
+
+	p2::stringsplit copiaPartes(partes);
+	P2_VERIFICAR(copiaPartes.len() == 4);
+	P2_VERIFICAR(copiaPartes[2] == "c");
+
+	p2::stringsplit asignada("uno", ";");
+	asignada = partes;
+	P2_VERIFICAR(asignada.len() == 4);
+	P2_VERIFICAR(asignada[1] == "b");
+
+	p2::stringsplit movida(std::move(copiaPartes));
+	P2_VERIFICAR(copiaPartes.len() == 0);
+	P2_VERIFICAR(movida.len() == 4);
+	P2_VERIFICAR(movida[3] == "");
 
 	p2::stringsplit limitada("uno dos tres", " ", 2);
 	P2_VERIFICAR(limitada.len() == 2);
