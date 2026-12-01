@@ -8,6 +8,7 @@
 #include <limits>
 #include <memory>
 #include <stdexcept>
+#include <type_traits>
 #include <utility>
 
 namespace p2
@@ -74,6 +75,17 @@ namespace p2
 		template<typename U>
 		T& insertar_impl(size_t indice, U&& valor)
 		{
+			if (m_length < m_allocSize) {
+				if constexpr (std::is_nothrow_move_assignable_v<T>) {
+					traits::construct(m_allocator, m_buffer + m_length, std::move_if_noexcept(m_buffer[m_length - 1]));
+					for (size_t i = m_length - 1; i > indice; --i)
+						m_buffer[i] = std::move(m_buffer[i - 1]);
+					m_buffer[indice] = std::move(static_cast<T&>(valor));
+					++m_length;
+					return m_buffer[indice];
+				}
+			}
+
 			const size_t capacidad = capacidad_necesaria(m_length + 1);
 			T* nuevo = traits::allocate(m_allocator, capacidad);
 			size_t construidos = 0;
@@ -224,7 +236,7 @@ namespace p2
 			if (indice < 0 || static_cast<size_t>(indice) > m_length) return;
 			if (static_cast<size_t>(indice) == m_length) { add(elemento); return; }
 			T copia(elemento);
-			insertar_impl(static_cast<size_t>(indice), std::move_if_noexcept(copia));
+			insertar_impl(static_cast<size_t>(indice), std::move(copia));
 		}
 
 		void insert(int indice, T&& elemento)
@@ -251,6 +263,14 @@ namespace p2
 			if (indice >= m_length) return;
 			if (indice == m_length - 1) {
 				traits::destroy(m_allocator, m_buffer + indice);
+				--m_length;
+				return;
+			}
+
+			if constexpr (std::is_nothrow_move_assignable_v<T>) {
+				for (size_t i = indice; i + 1 < m_length; ++i)
+					m_buffer[i] = std::move(m_buffer[i + 1]);
+				traits::destroy(m_allocator, m_buffer + m_length - 1);
 				--m_length;
 				return;
 			}
