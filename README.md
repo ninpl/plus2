@@ -434,7 +434,7 @@ Incluye:
 - Recuento de grupos, pruebas aprobadas y fallidas.
 - Código de salida mediante `resultado_pruebas`.
 
-La implementación se activa con `P2_IMPL`, definida en una sola unidad de traducción. Las macros registran automáticamente la expresión, el archivo y la línea de cada comprobación.
+La implementación se activa con `P2_IMPL`, definida en una sola unidad de traducción. Las macros registran automáticamente la expresión, el archivo y la línea de cada comprobación. Los macros de excepción capturan el tipo solicitado; si no se produce ninguna excepción o se produce una de otro tipo, registran un fallo y la batería continúa. Los contadores son globales al proceso y no están sincronizados entre hilos, por lo que las pruebas deben ejecutarse secuencialmente.
 
 ### Ejemplo
 
@@ -525,7 +525,7 @@ La integración continua compila y ejecuta la batería de pruebas con los tres c
 
 También se ejecuta una compilación con GCC y **AddressSanitizer + UndefinedBehaviorSanitizer**, incluyendo detección de fugas.
 
-La batería actual contiene **627 comprobaciones** distribuidas entre las once cabeceras. La misma batería pasa en GCC, Clang y MSVC; la variante con GCC también se ejecuta con AddressSanitizer y UndefinedBehaviorSanitizer.
+La batería actual contiene **631 comprobaciones** distribuidas entre las once cabeceras. La misma batería pasa en GCC, Clang y MSVC; la variante con GCC también se ejecuta con AddressSanitizer y UndefinedBehaviorSanitizer.
 
 ### Ejecutar las pruebas localmente
 
