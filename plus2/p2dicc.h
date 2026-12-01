@@ -167,7 +167,7 @@ namespace p2
 		{
 			try {
 				ensure_memory(pares.size());
-				for (const pair& elemento : pares) add_pair(elemento.m_key, elemento.m_value);
+				for (const pair& elemento : pares) add(elemento.m_key, elemento.m_value);
 			}
 			catch (...) {
 				liberar_memoria();
