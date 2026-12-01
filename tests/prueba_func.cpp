@@ -13,6 +13,11 @@ namespace
 		SinValorPredeterminado() = delete;
 	};
 
+	struct ObjetoMetodo
+	{
+		int duplicar(int valor) const { return valor * 2; }
+	};
+
 	struct FuncionCopiableConFallo
 	{
 		static bool lanzar;
@@ -71,6 +76,14 @@ bool prueba_func()
 	std::function<int(int)> funcionStdVacia;
 	p2::func<int(int)> wrapperStdVacio = funcionStdVacia;
 	P2_VERIFICAR(wrapperStdVacio == nullptr);
+	std::function<long(int)> funcionStdCompatibleVacia;
+	p2::func<int(int)> wrapperStdCompatible = funcionStdCompatibleVacia;
+	P2_VERIFICAR(wrapperStdCompatible == nullptr);
+
+	using MetodoDuplicar = int(ObjetoMetodo::*)(int) const;
+	MetodoDuplicar metodoNulo = nullptr;
+	p2::func<int(const ObjetoMetodo&, int)> wrapperMetodoNulo = metodoNulo;
+	P2_VERIFICAR(wrapperMetodoNulo == nullptr);
 
 	p2::func<int(int, int)> sumar = [](int a, int b) { return a + b; };
 	P2_VERIFICAR(sumar(12, 8) == 20);
