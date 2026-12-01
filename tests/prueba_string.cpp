@@ -33,7 +33,10 @@ bool prueba_string()
 	P2_VERIFICAR(vacia.len() == 0);
 
 	p2::string texto = "Hola";
+	texto[-1] = 'x';
+	P2_VERIFICAR(texto[-1] == '\0');
 	P2_VERIFICAR(texto == "Hola");
+	P2_VERIFICAR(texto[100] == '\0');
 	P2_VERIFICAR(texto.len() == 4);
 	P2_VERIFICAR(texto.indexof('l') == 2);
 	P2_VERIFICAR(texto.lastindexof('l') == 2);
