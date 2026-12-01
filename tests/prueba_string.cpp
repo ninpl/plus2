@@ -141,7 +141,8 @@ bool prueba_string()
 	P2_VERIFICAR(vista == "Hola, mundo");
 	P2_VERIFICAR(vista.data() == vista.c_str());
 	P2_VERIFICAR(p2::string(vista.data(), vista.len()) == texto);
-	p2::stringview subvista("ABCDE" + 1, 2);
+	const char textoSubvista[] = "ABCDE";
+	p2::stringview subvista(textoSubvista + 1, 2);
 	P2_VERIFICAR(p2::string(subvista.data(), subvista.len()) == "BC");
 
 	p2::string tramo = "Inicio";
