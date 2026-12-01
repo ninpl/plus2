@@ -1,4 +1,5 @@
 #include <cstdio>
+#include <stdexcept>
 #include <utility>
 #include "p2lista.h"
 
@@ -30,6 +31,35 @@ namespace
 		const int b = *static_cast<const int*>(derecha);
 		return (a > b) - (a < b);
 	}
+
+	int instancias_excepcion = 0;
+
+	struct ElementoExcepcion
+	{
+		int valor;
+		static int copiasAntesDeFallar;
+		static bool lanzarEnCopia;
+
+		ElementoExcepcion() : valor(0) { ++instancias_excepcion; }
+		explicit ElementoExcepcion(int dato) : valor(dato) { ++instancias_excepcion; }
+		ElementoExcepcion(const ElementoExcepcion& otro) : valor(otro.valor)
+		{
+			if (lanzarEnCopia && --copiasAntesDeFallar == 0) throw std::runtime_error("copia");
+			++instancias_excepcion;
+		}
+		ElementoExcepcion(ElementoExcepcion&& otro) noexcept(false) : valor(otro.valor)
+		{
+			otro.valor = -1;
+			++instancias_excepcion;
+		}
+		ElementoExcepcion& operator=(const ElementoExcepcion& otro) { valor = otro.valor; return *this; }
+		ElementoExcepcion& operator=(ElementoExcepcion&& otro) noexcept(false) { valor = otro.valor; otro.valor = -1; return *this; }
+		~ElementoExcepcion() { --instancias_excepcion; }
+		bool operator==(const ElementoExcepcion& otro) const { return valor == otro.valor; }
+	};
+
+	int ElementoExcepcion::copiasAntesDeFallar = -1;
+	bool ElementoExcepcion::lanzarEnCopia = false;
 }
 
 bool prueba_lista()
@@ -45,6 +75,12 @@ bool prueba_lista()
 		std::printf("[ERROR] %s:%d: %s\n", __FILE__, __LINE__, #condicion); \
 	} \
 } while (0)
+
+	p2::lista<int> invalidas;
+	bool insertFueraDeRango = false;
+	try { invalidas.insert(-1); }
+	catch (const std::out_of_range&) { insertFueraDeRango = true; }
+	P2_VERIFICAR(insertFueraDeRango);
 
 	p2::lista<int> numeros;
 	numeros.add() = 10;
@@ -158,6 +194,49 @@ bool prueba_lista()
 	}
 
 	P2_VERIFICAR(instancias_elemento == 0);
+
+	{
+		p2::lista<ElementoExcepcion> elementos;
+		elementos.add().valor = 10;
+		elementos.add().valor = 20;
+		ElementoExcepcion nuevo(15);
+
+		ElementoExcepcion::copiasAntesDeFallar = 2;
+		ElementoExcepcion::lanzarEnCopia = true;
+		bool insercionFallida = false;
+		try { elementos.insert(1, nuevo); }
+		catch (const std::runtime_error&) { insercionFallida = true; }
+		ElementoExcepcion::lanzarEnCopia = false;
+		P2_VERIFICAR(insercionFallida);
+		P2_VERIFICAR(elementos.len() == 2);
+		P2_VERIFICAR(elementos[0].valor == 10 && elementos[1].valor == 20);
+
+		ElementoExcepcion::copiasAntesDeFallar = 1;
+		ElementoExcepcion::lanzarEnCopia = true;
+		bool eliminacionFallida = false;
+		try { elementos.remove(0); }
+		catch (const std::runtime_error&) { eliminacionFallida = true; }
+		ElementoExcepcion::lanzarEnCopia = false;
+		P2_VERIFICAR(eliminacionFallida);
+		P2_VERIFICAR(elementos.len() == 2);
+		P2_VERIFICAR(elementos[0].valor == 10 && elementos[1].valor == 20);
+
+		ElementoExcepcion::copiasAntesDeFallar = 1;
+		ElementoExcepcion::lanzarEnCopia = true;
+		bool reservaFallida = false;
+		try { elementos.ensure_memory(elementos.allocsize() + 1); }
+		catch (const std::runtime_error&) { reservaFallida = true; }
+		ElementoExcepcion::lanzarEnCopia = false;
+		P2_VERIFICAR(reservaFallida);
+		P2_VERIFICAR(elementos.len() == 2);
+		P2_VERIFICAR(elementos[0].valor == 10 && elementos[1].valor == 20);
+
+		elementos.insert(1, nuevo);
+		P2_VERIFICAR(elementos.len() == 3 && elementos[1].valor == 15);
+		elementos.remove(1);
+		P2_VERIFICAR(elementos.len() == 2 && elementos[1].valor == 20);
+	}
+	P2_VERIFICAR(instancias_excepcion == 0);
 
 #undef P2_VERIFICAR
 
