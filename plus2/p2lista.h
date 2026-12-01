@@ -62,7 +62,7 @@ namespace p2
 		size_t capacidad_necesaria(size_t cantidad) const
 		{
 			if (m_allocSize >= cantidad) return m_allocSize;
-			const size_t maximo = std::numeric_limits<size_t>::max();
+			const size_t maximo = (std::numeric_limits<size_t>::max)();
 			size_t nueva = m_allocSize == 0 ? 8 : m_allocSize;
 			while (nueva < cantidad) {
 				if (nueva > maximo - nueva / 2) { nueva = cantidad; break; }
