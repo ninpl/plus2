@@ -87,6 +87,33 @@ bool prueba_buffer()
 	catch (p2::excepcion_buffer error) { excepcion = error == p2::excepcion_buffer::nueva_capacidad_insuficiente; }
 	P2_VERIFICAR(excepcion);
 
+	p2::buffer_circular origenMovimiento(4);
+	origenMovimiento.push(11);
+	p2::buffer_circular movido(std::move(origenMovimiento));
+	P2_VERIFICAR(movido.size() == 1 && movido.take() == 11);
+	P2_VERIFICAR(origenMovimiento.capacity() == 0 && origenMovimiento.size() == 0);
+	P2_VERIFICAR(!origenMovimiento.full());
+	auto mapaVacioPush = origenMovimiento.push_map(0);
+	P2_VERIFICAR(mapaVacioPush.size() == 0);
+	mapaVacioPush.write_from(nullptr);
+	auto mapaVacioPeek = origenMovimiento.peek_map(0);
+	P2_VERIFICAR(mapaVacioPeek.size() == 0);
+	auto mapaVacioTake = origenMovimiento.take_map(0);
+	P2_VERIFICAR(mapaVacioTake.size() == 0);
+	origenMovimiento.ensure_capacity_for_push(3);
+	P2_VERIFICAR(origenMovimiento.capacity() >= 3);
+	origenMovimiento.push(12);
+	P2_VERIFICAR(origenMovimiento.take() == 12);
+
+	p2::buffer_circular destinoMovimiento(2);
+	destinoMovimiento.push(90);
+	p2::buffer_circular fuenteMovimiento(3);
+	fuenteMovimiento.push(91);
+	destinoMovimiento = std::move(fuenteMovimiento);
+	P2_VERIFICAR(fuenteMovimiento.capacity() == 0);
+	P2_VERIFICAR(destinoMovimiento.capacity() == 3 && destinoMovimiento.size() == 1);
+	P2_VERIFICAR(destinoMovimiento.take() == 91);
+
 	p2::buffer_circular crecimiento(10);
 	crecimiento.ensure_capacity_for_push(10);
 	P2_VERIFICAR(crecimiento.capacity() >= 10);
