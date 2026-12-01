@@ -437,3 +437,34 @@ int main()
 ```
 
 Las claves se comparan además de comparar sus hashes, por lo que valores distintos con el mismo hash pueden coexistir. Los tipos personalizados deben proporcionar un `THasher` con un método estático `hash(valor)` y una operación de igualdad entre valores.
+
+
+## `plus2/p2ruta.h` — Manipulación de rutas
+
+Proporciona utilidades en `p2::ruta` para consultar, comparar y combinar rutas de archivos y directorios. Acepta tanto separadores `/` como `\\`, y trabaja con `p2::stringview` para evitar copias innecesarias en los argumentos.
+
+Incluye:
+
+- Obtención, comprobación, cambio y eliminación de extensiones.
+- Unión de dos rutas mediante `unir`.
+- Comparación sensible o insensible a mayúsculas y minúsculas, tratando las barras como equivalentes.
+- Obtención del directorio contenedor, del nombre de archivo y del nombre sin extensión.
+
+### Ejemplo
+
+```cpp
+#include <cstdio>
+#include <p2ruta.h>
+
+int main()
+{
+	p2::string nombre = p2::ruta::obtener_nombre_archivo("datos/personaje.bin");
+	p2::string ruta = p2::ruta::cambiar_extension("datos/personaje.bin", "json");
+
+	std::printf("Archivo: %s\\n", nombre.c_str());
+	std::printf("Nueva ruta: %s\\n", ruta.c_str());
+	return 0;
+}
+```
+
+Las funciones no acceden al sistema de archivos ni comprueban si las rutas existen. Solo manipulan sus componentes como texto.
