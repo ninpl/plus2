@@ -23,12 +23,16 @@ bool prueba_ruta()
 	P2_VERIFICAR(p2::ruta::obtener_extension("hello.") == ".");
 	P2_VERIFICAR(p2::ruta::obtener_extension(".config") == "");
 	P2_VERIFICAR(p2::ruta::obtener_extension(".config.local") == ".local");
+	P2_VERIFICAR(p2::ruta::obtener_extension(".") == "");
+	P2_VERIFICAR(p2::ruta::obtener_extension("..") == "");
 	P2_VERIFICAR(p2::ruta::obtener_extension("") == "");
 
 	P2_VERIFICAR(p2::ruta::tiene_extension("hello.txt"));
 	P2_VERIFICAR(p2::ruta::tiene_extension("hello."));
 	P2_VERIFICAR(!p2::ruta::tiene_extension("hello"));
 	P2_VERIFICAR(!p2::ruta::tiene_extension(".config"));
+	P2_VERIFICAR(!p2::ruta::tiene_extension("."));
+	P2_VERIFICAR(!p2::ruta::tiene_extension(".."));
 	P2_VERIFICAR(!p2::ruta::tiene_extension("test.zip/hello"));
 	P2_VERIFICAR(!p2::ruta::tiene_extension(""));
 
@@ -44,6 +48,8 @@ bool prueba_ruta()
 	P2_VERIFICAR(p2::ruta::quitar_extension("hello.txt") == "hello");
 	P2_VERIFICAR(p2::ruta::quitar_extension("hello.") == "hello");
 	P2_VERIFICAR(p2::ruta::quitar_extension(".config") == ".config");
+	P2_VERIFICAR(p2::ruta::quitar_extension(".") == ".");
+	P2_VERIFICAR(p2::ruta::quitar_extension("..") == "..");
 	P2_VERIFICAR(p2::ruta::quitar_extension("hello") == "hello");
 	P2_VERIFICAR(p2::ruta::quitar_extension("test.zip/hello.txt") == "test.zip/hello");
 	P2_VERIFICAR(p2::ruta::quitar_extension("test.zip/hello.") == "test.zip/hello");
@@ -84,6 +90,8 @@ bool prueba_ruta()
 	P2_VERIFICAR(p2::ruta::obtener_nombre_sin_extension("hello/world/foo") == "foo");
 	P2_VERIFICAR(p2::ruta::obtener_nombre_sin_extension("hello/world/.config") == ".config");
 	P2_VERIFICAR(p2::ruta::obtener_nombre_sin_extension("hello/world/.config.local") == ".config");
+	P2_VERIFICAR(p2::ruta::obtener_nombre_sin_extension(".") == ".");
+	P2_VERIFICAR(p2::ruta::obtener_nombre_sin_extension("..") == "..");
 	P2_VERIFICAR(p2::ruta::obtener_nombre_sin_extension("hello/world/") == "");
 
 	const char rutaLimitada[] = "folder/asset.pngRESTO";
