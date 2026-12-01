@@ -38,16 +38,31 @@ namespace p2
 		static uint64_t hash(double valor);
 	};
 
+	template<typename T, typename THasher>
+	class conj;
+
 	template<typename T>
 	class entrada_conj
 	{
+		template<typename, typename> friend class conj;
+
 	private:
 		uint64_t m_hash;
 		T m_value;
 
+		void move_assign_internal(entrada_conj& otra) noexcept(std::is_nothrow_move_assignable_v<T>)
+		{
+			m_hash = otra.m_hash;
+			m_value = std::move(otra.m_value);
+		}
+
 	public:
 		entrada_conj(uint64_t hash, const T& valor) : m_hash(hash), m_value(valor) {}
 		entrada_conj(uint64_t hash, T&& valor) : m_hash(hash), m_value(std::move(valor)) {}
+		entrada_conj(const entrada_conj&) = default;
+		entrada_conj(entrada_conj&&) noexcept(std::is_nothrow_move_constructible_v<T>) = default;
+		entrada_conj& operator=(const entrada_conj&) = delete;
+		entrada_conj& operator=(entrada_conj&&) = delete;
 
 		const uint64_t& hash() const { return m_hash; }
 		const T& value() const { return m_value; }
@@ -88,9 +103,12 @@ namespace p2
 		int buscar_indice(const TComparable& valor, uint64_t hash) const
 		{
 			if (!m_ordenado) {
-				for (size_t i = 0; i < m_entries.size(); ++i)
-					if (m_entries[i].hash() == hash && detalle::valores_iguales(m_entries[i].value(), valor))
-						return static_cast<int>(i);
+				for (size_t i = 0; i < m_entries.size(); ++i) {
+					if (m_entries[i].hash() != hash || !detalle::valores_iguales(m_entries[i].value(), valor)) continue;
+					if (i > static_cast<size_t>((std::numeric_limits<int>::max)()))
+						throw std::overflow_error("p2::conj: índice fuera del rango int");
+					return static_cast<int>(i);
+				}
 				return -1;
 			}
 
@@ -98,8 +116,11 @@ namespace p2
 				[](const entry& elemento, uint64_t valorHash) { return elemento.hash() < valorHash; });
 
 			for (; actual != m_entries.end() && actual->hash() == hash; ++actual) {
-				if (detalle::valores_iguales(actual->value(), valor))
-					return static_cast<int>(actual - m_entries.begin());
+				if (!detalle::valores_iguales(actual->value(), valor)) continue;
+				const size_t indice = static_cast<size_t>(actual - m_entries.begin());
+				if (indice > static_cast<size_t>((std::numeric_limits<int>::max)()))
+					throw std::overflow_error("p2::conj: índice fuera del rango int");
+				return static_cast<int>(indice);
 			}
 			return -1;
 		}
@@ -110,12 +131,59 @@ namespace p2
 			return buscar_indice(valor, THasher::hash(valor));
 		}
 
+		template<typename TValor>
+		void agregar_ordenado(TValor&& valor)
+		{
+			if (!m_ordenado) sort();
+			const uint64_t hash = THasher::hash(valor);
+			if (buscar_indice(valor, hash) != -1) throw excepcion_conj::valor_duplicado;
+
+			auto posicion = std::upper_bound(m_entries.begin(), m_entries.end(), hash,
+				[](uint64_t valorHash, const entry& elemento) { return valorHash < elemento.hash(); });
+			const size_t indice = static_cast<size_t>(posicion - m_entries.begin());
+			if (m_entries.size() == m_entries.max_size())
+				throw std::length_error("p2::conj: tamaño máximo excedido");
+
+			entry nuevaEntrada(hash, std::forward<TValor>(valor));
+			if (indice == m_entries.size()) {
+				m_entries.emplace_back(std::move_if_noexcept(nuevaEntrada));
+				return;
+			}
+
+			std::vector<entry> nuevas;
+			nuevas.reserve(m_entries.capacity() > m_entries.size() ? m_entries.capacity() : m_entries.size() + 1);
+			for (size_t i = 0; i < indice; ++i)
+				nuevas.emplace_back(std::move_if_noexcept(m_entries[i]));
+			nuevas.emplace_back(std::move_if_noexcept(nuevaEntrada));
+			for (size_t i = indice; i < m_entries.size(); ++i)
+				nuevas.emplace_back(std::move_if_noexcept(m_entries[i]));
+			m_entries.swap(nuevas);
+		}
+
 	public:
 		conj() = default;
 		conj(const conj&) = default;
 		conj(conj&&) noexcept = default;
-		conj& operator=(const conj&) = default;
-		conj& operator=(conj&&) noexcept = default;
+
+		conj& operator=(const conj& otro)
+		{
+			if (this == &otro) return *this;
+			std::vector<entry> nuevas(otro.m_entries);
+			m_entries.swap(nuevas);
+			m_ordenado = otro.m_ordenado;
+			return *this;
+		}
+
+		conj& operator=(conj&& otro) noexcept
+		{
+			if (this == &otro) return *this;
+			std::vector<entry> nuevas(std::move(otro.m_entries));
+			m_entries.swap(nuevas);
+			m_ordenado = otro.m_ordenado;
+			otro.m_ordenado = true;
+			return *this;
+		}
+
 		~conj() = default;
 
 		void clear()
@@ -147,27 +215,8 @@ namespace p2
 			m_ordenado = false;
 		}
 
-		void add(const T& valor)
-		{
-			if (!m_ordenado) sort();
-			const uint64_t hash = THasher::hash(valor);
-			if (buscar_indice(valor, hash) != -1) throw excepcion_conj::valor_duplicado;
-
-			auto posicion = std::upper_bound(m_entries.begin(), m_entries.end(), hash,
-				[](uint64_t valorHash, const entry& elemento) { return valorHash < elemento.hash(); });
-			m_entries.emplace(posicion, hash, valor);
-		}
-
-		void add(T&& valor)
-		{
-			if (!m_ordenado) sort();
-			const uint64_t hash = THasher::hash(valor);
-			if (buscar_indice(valor, hash) != -1) throw excepcion_conj::valor_duplicado;
-
-			auto posicion = std::upper_bound(m_entries.begin(), m_entries.end(), hash,
-				[](uint64_t valorHash, const entry& elemento) { return valorHash < elemento.hash(); });
-			m_entries.emplace(posicion, hash, std::move(valor));
-		}
+		void add(const T& valor) { agregar_ordenado(valor); }
+		void add(T&& valor) { agregar_ordenado(std::move(valor)); }
 
 		template<typename TComparable = T>
 		void remove(const TComparable& valor)
@@ -180,7 +229,23 @@ namespace p2
 		void remove_at(size_t indice)
 		{
 			if (indice >= m_entries.size()) throw excepcion_conj::indice_fuera_de_rango;
-			m_entries.erase(m_entries.begin() + static_cast<std::ptrdiff_t>(indice));
+			if (indice == m_entries.size() - 1) {
+				m_entries.pop_back();
+				return;
+			}
+
+			if constexpr (std::is_nothrow_move_assignable_v<T>) {
+				for (size_t i = indice; i + 1 < m_entries.size(); ++i)
+					m_entries[i].move_assign_internal(m_entries[i + 1]);
+				m_entries.pop_back();
+				return;
+			}
+
+			std::vector<entry> nuevas;
+			nuevas.reserve(m_entries.capacity());
+			for (size_t i = 0; i < m_entries.size(); ++i)
+				if (i != indice) nuevas.emplace_back(std::move_if_noexcept(m_entries[i]));
+			m_entries.swap(nuevas);
 		}
 
 		template<typename TComparable = T>
@@ -208,8 +273,20 @@ namespace p2
 
 		void sort()
 		{
-			std::stable_sort(m_entries.begin(), m_entries.end(),
-				[](const entry& a, const entry& b) { return a.hash() < b.hash(); });
+			if (m_entries.size() < 2) { m_ordenado = true; return; }
+
+			std::vector<size_t> orden;
+			orden.reserve(m_entries.size());
+			for (size_t i = 0; i < m_entries.size(); ++i) orden.push_back(i);
+			std::stable_sort(orden.begin(), orden.end(), [this](size_t a, size_t b) {
+				return m_entries[a].hash() < m_entries[b].hash();
+			});
+
+			std::vector<entry> nuevas;
+			nuevas.reserve(m_entries.capacity());
+			for (size_t indice : orden)
+				nuevas.emplace_back(std::move_if_noexcept(m_entries[indice]));
+			m_entries.swap(nuevas);
 			m_ordenado = true;
 		}
 	};
