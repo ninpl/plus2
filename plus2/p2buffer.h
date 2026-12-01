@@ -282,6 +282,13 @@ namespace p2
 			return capacidad * sizeof(T);
 		}
 
+		static size_t cantidad_bytes(size_t cantidad)
+		{
+			if (cantidad > std::numeric_limits<size_t>::max() / sizeof(T))
+				throw excepcion_buffer::nueva_capacidad_insuficiente;
+			return cantidad * sizeof(T);
+		}
+
 	public:
 		explicit buffer_circular_tipado(size_t capacidad) : m_buffer(capacidad_bytes(capacidad)) {}
 		buffer_circular_tipado(const buffer_circular_tipado&) = delete;
@@ -297,7 +304,7 @@ namespace p2
 		{
 			if (cantidad == 0) return;
 			if (buffer == nullptr) throw std::invalid_argument("El origen del buffer no puede ser nulo");
-			m_buffer.push(reinterpret_cast<const uint8_t*>(buffer), cantidad * sizeof(T));
+			m_buffer.push(reinterpret_cast<const uint8_t*>(buffer), cantidad_bytes(cantidad));
 		}
 
 		void push(const T& objeto) { m_buffer.push(reinterpret_cast<const uint8_t*>(&objeto), sizeof(T)); }
@@ -306,7 +313,7 @@ namespace p2
 		{
 			if (cantidad == 0) return;
 			if (buffer == nullptr) throw std::invalid_argument("El destino del buffer no puede ser nulo");
-			m_buffer.take(reinterpret_cast<uint8_t*>(buffer), cantidad * sizeof(T));
+			m_buffer.take(reinterpret_cast<uint8_t*>(buffer), cantidad_bytes(cantidad));
 		}
 
 		void take(T& objeto) { m_buffer.take(reinterpret_cast<uint8_t*>(&objeto), sizeof(T)); }
@@ -322,7 +329,7 @@ namespace p2
 		{
 			if (cantidad == 0) return;
 			if (buffer == nullptr) throw std::invalid_argument("El destino del buffer no puede ser nulo");
-			m_buffer.peek(reinterpret_cast<uint8_t*>(buffer), cantidad * sizeof(T));
+			m_buffer.peek(reinterpret_cast<uint8_t*>(buffer), cantidad_bytes(cantidad));
 		}
 
 		void peek(T& objeto) const { m_buffer.peek(reinterpret_cast<uint8_t*>(&objeto), sizeof(T)); }
