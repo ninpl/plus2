@@ -141,3 +141,41 @@ Para compilar la implementación en un único archivo `.cpp`, define `P2_IMPL` a
 ```
 
 `p2::string` trabaja con bytes `char`; sus operaciones no interpretan grafemas ni posiciones Unicode. Para texto UTF-8, los índices y longitudes representan bytes.
+
+
+## `plus2/p2lista.h` — Listas dinámicas
+
+Proporciona `p2::lista<T>`, un contenedor dinámico genérico para almacenar elementos de cualquier tipo. Construye y destruye los objetos individualmente, por lo que admite tipos con constructores y destructores propios.
+
+Incluye:
+
+- Inserción al final o en una posición concreta, y eliminación por índice.
+- Acceso por índice, búsqueda y comprobación de pertenencia.
+- Copia, movimiento e inicialización mediante listas de valores.
+- Iteradores compatibles con bucles basados en rango.
+- Operaciones de pila mediante `push`, `pop` y `top`.
+- Búsqueda condicional con `any`, ordenación con comparador y acceso al bloque contiguo mediante `data`.
+
+Es una cabecera de plantillas: su implementación está íntegramente en el propio archivo y no requiere `P2_IMPL`.
+
+### Ejemplo
+
+```cpp
+#include <cstdio>
+#include <p2lista.h>
+
+int main()
+{
+	p2::lista<int> valores = { 10, 20, 30 };
+	valores.add(40);
+	valores.insert(1, 15);
+	valores.remove(2);
+
+	for (int valor : valores)
+		std::printf("%d\\n", valor);
+
+	return 0;
+}
+```
+
+La lista administra la vida de sus elementos. Las referencias, punteros e iteradores pueden invalidarse al ampliar la capacidad, insertar o eliminar elementos.
