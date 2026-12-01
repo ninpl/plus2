@@ -30,8 +30,10 @@ bool prueba_archivo()
 
 	const char* rutaBinaria = "plus2_prueba.bin";
 	const char* rutaTexto = "plus2_prueba.txt";
+	const char* rutaCR = "plus2_prueba_cr.txt";
 	std::remove(rutaBinaria);
 	std::remove(rutaTexto);
+	std::remove(rutaCR);
 
 	P2_VERIFICAR(!p2::archivo_existe(rutaBinaria));
 
@@ -143,6 +145,17 @@ bool prueba_archivo()
 	}
 
 	{
+		p2::archivo cr(rutaCR);
+		cr.open(p2::modo_archivo::escritura);
+		cr.writestring("Linea CR\r");
+		cr.close();
+
+		cr.open(p2::modo_archivo::lectura);
+		P2_VERIFICAR(std::strcmp(cr.readline(), "Linea CR") == 0);
+		P2_VERIFICAR(cr.eof());
+		cr.close();
+		std::remove(rutaCR);
+
 		p2::archivo origen(rutaBinaria);
 		origen.open(p2::modo_archivo::lectura);
 		p2::archivo movido(std::move(origen));
