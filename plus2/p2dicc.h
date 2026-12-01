@@ -353,7 +353,7 @@ namespace p2
 			if (m_allocSize >= cantidad) return;
 			static_assert(P2_DICC_ALLOC_STEP > 0, "P2_DICC_ALLOC_STEP debe ser mayor que cero");
 
-			const size_t maximo = std::numeric_limits<size_t>::max();
+			const size_t maximo = (std::numeric_limits<size_t>::max)();
 			const size_t paso = static_cast<size_t>(P2_DICC_ALLOC_STEP);
 			if (cantidad > maximo - (paso - 1)) throw std::length_error("Capacidad de p2::dicc demasiado grande");
 			const size_t capacidad = ((cantidad + paso - 1) / paso) * paso;
