@@ -8,6 +8,7 @@ bool prueba_func();
 bool prueba_archivo();
 bool prueba_buffer();
 bool prueba_tablahash();
+bool prueba_conj();
 
 int main()
 {
@@ -36,6 +37,9 @@ int main()
 
 	if (prueba_tablahash()) std::puts("[OK] p2tablahash");
 	else { std::puts("[ERROR] p2tablahash"); correcto = false; }
+
+	if (prueba_conj()) std::puts("[OK] p2conj");
+	else { std::puts("[ERROR] p2conj"); correcto = false; }
 
 	return correcto ? 0 : 1;
 }
