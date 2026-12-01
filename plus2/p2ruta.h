@@ -64,6 +64,10 @@ namespace p2
 			{
 				const size_t separador = ultimo_separador(ruta);
 				const size_t inicio = separador == no_encontrado ? 0 : separador + 1;
+				const size_t longitudNombre = ruta.len() - inicio;
+				if ((longitudNombre == 1 && ruta[inicio] == '.') ||
+					(longitudNombre == 2 && ruta[inicio] == '.' && ruta[inicio + 1] == '.'))
+					return no_encontrado;
 				for (size_t i = ruta.len(); i > inicio; --i) {
 					const size_t posicion = i - 1;
 					if (posicion > inicio && ruta[posicion] == '.') return posicion;
