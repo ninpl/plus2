@@ -25,6 +25,11 @@ namespace
 		ElementoConjunto& operator=(ElementoConjunto&& otro) noexcept { num = otro.num; otro.num = -1; return *this; }
 		bool operator==(const ElementoConjunto& otro) const { return num == otro.num; }
 	};
+
+	struct HashElementoConjunto
+	{
+		static uint64_t hash(const ElementoConjunto& valor) { return static_cast<uint64_t>(valor.num); }
+	};
 }
 
 bool prueba_conj()
@@ -113,26 +118,24 @@ bool prueba_conj()
 	P2_VERIFICAR(flotantes.contains(-0.0f));
 
 	{
-		p2::conj<ElementoConjunto> objetos;
-		P2_VERIFICAR(instancias_conjunto == 0);
 		ElementoConjunto primeroObjeto;
-		primeroObjeto.num = 10;
-		objetos.add(std::move(primeroObjeto));
-		P2_VERIFICAR(instancias_conjunto == 1);
-
 		ElementoConjunto segundoObjeto;
+		primeroObjeto.num = 10;
 		segundoObjeto.num = 20;
-		objetos.add(std::move(segundoObjeto));
+		p2::conj<ElementoConjunto, HashElementoConjunto> objetos;
 		P2_VERIFICAR(instancias_conjunto == 2);
+		objetos.add(primeroObjeto);
+		objetos.add(segundoObjeto);
+		P2_VERIFICAR(instancias_conjunto == 4);
 		P2_VERIFICAR(objetos.len() == 2);
 
-		p2::conj<ElementoConjunto> copia(objetos);
-		P2_VERIFICAR(instancias_conjunto == 4);
+		p2::conj<ElementoConjunto, HashElementoConjunto> copia(objetos);
+		P2_VERIFICAR(instancias_conjunto == 6);
 		copia.clear();
-		P2_VERIFICAR(instancias_conjunto == 2);
+		P2_VERIFICAR(instancias_conjunto == 4);
 
 		objetos.remove_at(0);
-		P2_VERIFICAR(instancias_conjunto == 1);
+		P2_VERIFICAR(instancias_conjunto == 3);
 	}
 
 	P2_VERIFICAR(instancias_conjunto == 0);
