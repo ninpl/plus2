@@ -308,7 +308,7 @@ int main()
 }
 ```
 
-`push_map` reserva espacio y avanza la cabeza del buffer antes de que el llamador escriba en los tramos devueltos. Es necesario escribir todos los bytes reservados. Para consultar datos sin consumirlos, utiliza `peek_map`; para obtenerlos y consumirlos, utiliza `take_map`.
+`push_map` reserva espacio y avanza la cabeza del buffer antes de que el llamador escriba en los tramos devueltos. Es necesario escribir todos los bytes reservados. Para consultar datos sin consumirlos, utiliza `peek_map`; para obtenerlos y consumirlos, utiliza `take_map`. `set_capacity` realoja el almacenamiento e invalida todos los mapas y punteros obtenidos anteriormente. `mapeo_buffer::write_from` y `read_to` requieren que los tramos de origen y destino no se solapen con la memoria mapeada. `ensure_capacity_for_push` reserva capacidad suficiente, pero no inserta los datos; la inserción se realiza después con `push`. Un buffer movido conserva un estado vacío válido: los mapas de tamaño cero no realizan aritmética sobre punteros nulos y puede volver a reservarse capacidad.
 
 
 ## `plus2/p2tablahash.h` — Tablas hash
@@ -519,7 +519,7 @@ La integración continua compila y ejecuta la batería de pruebas con los tres c
 
 También se ejecuta una compilación con GCC y **AddressSanitizer + UndefinedBehaviorSanitizer**, incluyendo detección de fugas.
 
-La batería actual contiene **571 comprobaciones** distribuidas entre las once cabeceras. La misma batería pasa en GCC, Clang y MSVC; la variante con GCC también se ejecuta con AddressSanitizer y UndefinedBehaviorSanitizer.
+La batería actual contiene **585 comprobaciones** distribuidas entre las once cabeceras. La misma batería pasa en GCC, Clang y MSVC; la variante con GCC también se ejecuta con AddressSanitizer y UndefinedBehaviorSanitizer.
 
 ### Ejecutar las pruebas localmente
 
