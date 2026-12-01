@@ -99,3 +99,45 @@ El proyecto ahora es mantenido por [N9+](https://github.com/ninpl) con ayuda de 
 <pre align="center">
   <a href="#readme">VOLVER ARRIBA</a>
 </pre>
+
+
+## `plus2/p2string.h` — Cadenas de texto
+
+Proporciona `p2::string`, un contenedor dinámico de texto terminado en nulo. Administra su propia memoria, permite modificar el contenido y ofrece operaciones habituales sin depender de `std::string`.
+
+También incluye:
+
+- Búsqueda de caracteres y subcadenas, comprobación de prefijos y sufijos.
+- Extracción de subcadenas, inserción, eliminación y reemplazo.
+- División por separadores y separación de argumentos de línea de comandos mediante `p2::stringsplit`.
+- Formato de texto con `setf`, `appendf` y `p2::strprintf`.
+- Recorte de espacios, conversión de mayúsculas/minúsculas y conversión a tipos numéricos.
+- `p2::stringview`, una vista no propietaria sobre texto existente.
+- Conversión UTF-8 / UTF-16 en Windows mediante `p2::str_to_wide` y `p2::str_to_utf8`.
+
+### Ejemplo
+
+```cpp
+#include <cstdio>
+#include <p2string.h>
+
+int main()
+{
+	p2::string mensaje = "Hola, ";
+	mensaje += "Plus2";
+
+	p2::string resultado = mensaje.replace("Plus2", "mundo");
+	std::printf("%s\n", resultado.c_str());
+
+	return 0;
+}
+```
+
+Para compilar la implementación en un único archivo `.cpp`, define `P2_IMPL` antes de incluir la cabecera en ese archivo. No definas la macro en más de una unidad de traducción:
+
+```cpp
+#define P2_IMPL
+#include <p2string.h>
+```
+
+`p2::string` trabaja con bytes `char`; sus operaciones no interpretan grafemas ni posiciones Unicode. Para texto UTF-8, los índices y longitudes representan bytes.
