@@ -14,44 +14,48 @@ permissions:
 
 jobs:
   pruebas:
-    name: Pruebas C++17 (GCC)
-    runs-on: ubuntu-latest
+    name: Pruebas C++17 (${{ matrix.nombre }})
+    runs-on: ${{ matrix.sistema }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nombre: GCC
+            sistema: ubuntu-latest
+            compilador: g++
+          - nombre: Clang
+            sistema: ubuntu-latest
+            compilador: clang++
+          - nombre: MSVC
+            sistema: windows-latest
+            compilador: msvc
 
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v7.0.1
 
-      - name: Preparar directorio de compilacion
-        run: mkdir -p build
+      - name: Mostrar compilador
+        if: runner.os == 'Linux'
+        shell: bash
+        run: ${{ matrix.compilador }} --version
 
-      - name: Compilar bateria de pruebas
-        run: >
-          g++ -std=c++17
-          -Wall -Wextra -Wpedantic
-          -O2
-          -Iplus2
-          tests/*.cpp
-          -o build/pruebas_plus2
-
-      - name: Ejecutar bateria de pruebas
+      - name: Configurar GCC o Clang
+        if: runner.os == 'Linux'
         shell: bash
         run: |
-          set +e
-          ./build/pruebas_plus2 > build/resultados.txt 2>&1
-          estado=$?
+          cmake -S . -B build \
+            -DCMAKE_CXX_COMPILER=${{ matrix.compilador }} \
+            -DCMAKE_BUILD_TYPE=Release \
+            "-DCMAKE_CXX_FLAGS=-Wall -Wextra -Wpedantic -O2"
 
-          cat build/resultados.txt
+      - name: Configurar MSVC
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_CXX_FLAGS=/W4 /permissive-"
 
-          {
-            echo "## Resultados de las pruebas Plus2"
-            echo
-            echo "## Compilación"
-            echo "La batería de pruebas se ha compilado con C++17 y GCC."
-            echo
-            echo "## Ejecución"
-            echo '```text'
-            cat build/resultados.txt
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Compilar batería de pruebas
+        run: cmake --build build --config Release --parallel
 
-          exit "$estado"
+      - name: Ejecutar batería de pruebas
+        run: ctest --test-dir build -C Release --output-on-failure --verbose
