@@ -7,6 +7,7 @@ bool prueba_ref();
 bool prueba_func();
 bool prueba_archivo();
 bool prueba_buffer();
+bool prueba_tablahash();
 
 int main()
 {
@@ -32,6 +33,9 @@ int main()
 
 	if (prueba_buffer()) std::puts("[OK] p2buffer");
 	else { std::puts("[ERROR] p2buffer"); correcto = false; }
+
+	if (prueba_tablahash()) std::puts("[OK] p2tablahash");
+	else { std::puts("[ERROR] p2tablahash"); correcto = false; }
 
 	return correcto ? 0 : 1;
 }
