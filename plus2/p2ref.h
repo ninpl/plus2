@@ -3,6 +3,7 @@
 #include <atomic>
 #include <cassert>
 #include <cstddef>
+#include <limits>
 
 namespace p2
 {
@@ -80,7 +81,11 @@ namespace p2
 
 		int count() const
 		{
-			return m_count != nullptr ? static_cast<int>(m_count->load(std::memory_order_acquire)) : 0;
+			if (m_count == nullptr) return 0;
+			const size_t cantidad = m_count->load(std::memory_order_acquire);
+			return cantidad > static_cast<size_t>((std::numeric_limits<int>::max)())
+				? (std::numeric_limits<int>::max)()
+				: static_cast<int>(cantidad);
 		}
 
 		size_t use_count() const
