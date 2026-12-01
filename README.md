@@ -159,7 +159,7 @@ int main()
 }
 ```
 
-`p2::dicc` administra la vida de las claves y los valores. Sus búsquedas son lineales y las inserciones, ampliaciones y eliminaciones pueden invalidar referencias, punteros e iteradores.
+`p2::dicc` administra la vida de las claves y los valores. La clave expuesta por cada par es de solo lectura para evitar que una modificación invalide la búsqueda. Sus búsquedas son lineales. La inserción y eliminación pueden desplazar pares; cuando el tipo permite movimiento sin excepciones, la eliminación conserva el bloque de memoria si no necesita cambiar su capacidad.
 
 
 ## `plus2/p2ref.h` — Referencias compartidas
@@ -273,7 +273,7 @@ int main()
 }
 ```
 
-La lectura y escritura de tipos se realiza en formato binario nativo y solo admite tipos trivialmente copiables. No proporciona serialización portable entre arquitecturas, compiladores o formatos distintos.
+La lectura y escritura de tipos se realiza en formato binario nativo y solo admite tipos trivialmente copiables. Las posiciones usan funciones de 64 bits en Windows y POSIX, y se prueban archivos dispersos con offsets superiores a 2 GiB. No proporciona serialización portable entre arquitecturas, compiladores o formatos distintos.
 
 
 ## `plus2/p2buffer.h` — Buffers circulares
@@ -341,7 +341,7 @@ int main()
 }
 ```
 
-Las claves se comparan además de comparar sus hashes, por lo que distintas claves con el mismo hash pueden coexistir. Los tipos personalizados deben proporcionar un `THasher` con un método estático `hash(clave)` y una operación de igualdad entre claves.
+Las claves y sus hashes son de solo lectura después de insertarse; el valor asociado sí puede modificarse. Las claves se comparan además de comparar sus hashes, por lo que distintas claves con el mismo hash pueden coexistir. Los tipos personalizados deben proporcionar un `THasher` con un método estático `hash(clave)` y una operación de igualdad entre claves.
 
 
 ## `plus2/p2conj.h` — Conjuntos
@@ -379,7 +379,7 @@ int main()
 }
 ```
 
-Las claves se comparan además de comparar sus hashes, por lo que valores distintos con el mismo hash pueden coexistir. Los tipos personalizados deben proporcionar un `THasher` con un método estático `hash(valor)` y una operación de igualdad entre valores.
+Los valores y sus hashes son de solo lectura una vez insertados, para mantener estable la identidad del conjunto. Valores distintos con el mismo hash pueden coexistir. Los tipos personalizados deben proporcionar un `THasher` con un método estático `hash(valor)` y una operación de igualdad entre valores.
 
 
 ## `plus2/p2ruta.h` — Manipulación de rutas
@@ -517,7 +517,7 @@ La integración continua compila y ejecuta la batería de pruebas con los tres c
 
 También se ejecuta una compilación con GCC y **AddressSanitizer + UndefinedBehaviorSanitizer**, incluyendo detección de fugas.
 
-La batería actual contiene **493 comprobaciones** distribuidas entre las once cabeceras.
+La batería actual contiene **498 comprobaciones** distribuidas entre las once cabeceras. La misma batería pasa en GCC, Clang y MSVC; la variante con GCC también se ejecuta con AddressSanitizer y UndefinedBehaviorSanitizer.
 
 ### Ejecutar las pruebas localmente
 
