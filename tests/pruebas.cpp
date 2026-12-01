@@ -2,6 +2,7 @@
 
 bool prueba_string();
 bool prueba_lista();
+bool prueba_dicc();
 
 int main()
 {
@@ -12,6 +13,9 @@ int main()
 
 	if (prueba_lista()) std::puts("[OK] p2lista");
 	else { std::puts("[ERROR] p2lista"); correcto = false; }
+
+	if (prueba_dicc()) std::puts("[OK] p2dicc");
+	else { std::puts("[ERROR] p2dicc"); correcto = false; }
 
 	return correcto ? 0 : 1;
 }
