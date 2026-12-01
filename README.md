@@ -293,3 +293,41 @@ int main()
 ```
 
 Los objetos invocables almacenados deben ser copiables, ya que `p2::func` permite clonar el contenido al copiar el contenedor. La copia de un lambda copia sus capturas según las reglas normales de C++.
+
+
+## `plus2/p2archivo.h` — Archivos
+
+Proporciona `p2::archivo`, una clase para leer y escribir archivos binarios y de texto mediante la biblioteca estándar de C.
+
+Incluye:
+
+- Apertura en modo lectura, escritura o agregado.
+- Lectura y escritura de bloques de bytes y tipos triviales.
+- Consulta del tamaño, posición, modo y fin del archivo.
+- Lectura de líneas y del contenido restante.
+- Escritura de líneas con saltos configurables `CR`, `LF` o `CRLF`.
+- Escritura con formato mediante `writeformat`.
+- Consulta de existencia y tamaño mediante `archivo_existe` y `tamano_archivo`.
+- Excepciones con código de error y mensaje.
+
+La implementación se encuentra en la cabecera y se activa con `P2_IMPL`. Define la macro en una sola unidad de traducción.
+
+### Ejemplo
+
+```cpp
+#include <p2archivo.h>
+
+int main()
+{
+	p2::archivo archivo("datos.bin");
+	archivo.open(p2::modo_archivo::escritura);
+
+	const unsigned int dato = 42;
+	archivo.write(dato);
+	archivo.close();
+
+	return 0;
+}
+```
+
+La lectura y escritura de tipos se realiza en formato binario nativo y solo admite tipos trivialmente copiables. No proporciona serialización portable entre arquitecturas, compiladores o formatos distintos.
