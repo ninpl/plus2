@@ -8,6 +8,12 @@ namespace p2
 {
 	namespace detalle
 	{
+		template<typename T>
+		struct es_std_function : std::false_type {};
+
+		template<typename TResult, typename... TArgs>
+		struct es_std_function<std::function<TResult(TArgs...)>> : std::true_type {};
+
 		template<typename TResult, typename... TArgs>
 		struct func_base
 		{
@@ -70,7 +76,7 @@ namespace p2
 			if constexpr (std::is_pointer_v<almacenada> || std::is_member_function_pointer_v<almacenada>) {
 				if (funcion == nullptr) return nullptr;
 			}
-			else if constexpr (std::is_same_v<almacenada, std::function<TResult(TArgs...)>>) {
+			else if constexpr (detalle::es_std_function<almacenada>::value) {
 				if (!funcion) return nullptr;
 			}
 			return new detalle::func_modelo<almacenada, TResult, TArgs...>(std::forward<TFunc>(funcion));
