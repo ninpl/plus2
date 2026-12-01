@@ -89,7 +89,7 @@ bool prueba_string()
 	p2::stringview vista(texto);
 	P2_VERIFICAR(vista.len() == texto.len());
 	P2_VERIFICAR(vista == "Hola, mundo");
-	P2_VERIFICAR(static_cast<p2::string>(vista) == texto);
+	P2_VERIFICAR(p2::string(vista.c_str(), vista.len()) == texto);
 
 	p2::string izquierda = "Hola";
 	p2::string derecha = " Plus2";
