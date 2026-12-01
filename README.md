@@ -161,7 +161,7 @@ int main()
 }
 ```
 
-`p2::dicc` administra la vida de las claves y los valores. La clave expuesta por cada par es de solo lectura para evitar que una modificación invalide la búsqueda. Sus búsquedas son lineales. La inserción y eliminación pueden desplazar pares; cuando el tipo permite movimiento sin excepciones, la eliminación conserva el bloque de memoria si no necesita cambiar su capacidad.
+`p2::dicc` administra la vida de las claves y los valores. La clave de cada par es de solo lectura y los pares no admiten asignación completa, para impedir que se cambie una clave ya insertada; el valor sí puede modificarse mediante `value()`. Sus búsquedas son lineales. `index_of` devuelve `-1` cuando no encuentra la clave y lanza `std::overflow_error` si la posición no cabe en `int`. La eliminación conserva el bloque de memoria cuando las asignaciones move de clave y valor no lanzan excepciones; en otros casos reconstruye el almacenamiento. `sort` recibe un comparador que opera sobre pares constantes y crea un bloque ordenado nuevo, por lo que invalida punteros, referencias e iteradores anteriores.
 
 
 ## `plus2/p2ref.h` — Referencias compartidas
@@ -519,7 +519,7 @@ La integración continua compila y ejecuta la batería de pruebas con los tres c
 
 También se ejecuta una compilación con GCC y **AddressSanitizer + UndefinedBehaviorSanitizer**, incluyendo detección de fugas.
 
-La batería actual contiene **531 comprobaciones** distribuidas entre las once cabeceras. La misma batería pasa en GCC, Clang y MSVC; la variante con GCC también se ejecuta con AddressSanitizer y UndefinedBehaviorSanitizer.
+La batería actual contiene **539 comprobaciones** distribuidas entre las once cabeceras. La misma batería pasa en GCC, Clang y MSVC; la variante con GCC también se ejecuta con AddressSanitizer y UndefinedBehaviorSanitizer.
 
 ### Ejecutar las pruebas localmente
 
