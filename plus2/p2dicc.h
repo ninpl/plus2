@@ -226,7 +226,7 @@ namespace p2
 		int index_of(const TKey& clave) const
 		{
 			for (size_t i = 0; i < m_length; ++i) {
-				if (m_pairs[i].m_key != clave) continue;
+				if (!(m_pairs[i].m_key == clave)) continue;
 				if (i > static_cast<size_t>((std::numeric_limits<int>::max)()))
 					throw std::overflow_error("p2::dicc: índice fuera del rango int");
 				return static_cast<int>(i);
