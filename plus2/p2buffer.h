@@ -57,12 +57,19 @@ namespace p2
 
 		iterador begin() const { return iterador(this, &first); }
 		iterador end() const { return iterador(this, nullptr); }
-		size_t size() const { return first.size + rest.size; }
+		size_t size() const
+		{
+			if (rest.size > (std::numeric_limits<size_t>::max)() - first.size)
+				throw std::length_error("El tamaño del mapeo excede size_t");
+			return first.size + rest.size;
+		}
 
 		void write_from(const uint8_t* origen) const
 		{
 			if (size() == 0) return;
 			if (origen == nullptr) throw std::invalid_argument("El origen del mapeo no puede ser nulo");
+			if ((first.size != 0 && first.buffer == nullptr) || (rest.size != 0 && rest.buffer == nullptr))
+				throw std::invalid_argument("El mapeo contiene un tramo nulo con tamaño no nulo");
 			if (first.size != 0) std::memcpy(first.buffer, origen, first.size);
 			if (rest.size != 0) std::memcpy(rest.buffer, origen + first.size, rest.size);
 		}
@@ -71,6 +78,8 @@ namespace p2
 		{
 			if (size() == 0) return;
 			if (destino == nullptr) throw std::invalid_argument("El destino del mapeo no puede ser nulo");
+			if ((first.size != 0 && first.buffer == nullptr) || (rest.size != 0 && rest.buffer == nullptr))
+				throw std::invalid_argument("El mapeo contiene un tramo nulo con tamaño no nulo");
 			if (first.size != 0) std::memcpy(destino, first.buffer, first.size);
 			if (rest.size != 0) std::memcpy(destino + first.size, rest.buffer, rest.size);
 		}
