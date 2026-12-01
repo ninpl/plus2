@@ -66,7 +66,8 @@ bool prueba_ref()
 		p2::ref<Foo> asignada;
 		asignada = referencia;
 		P2_VERIFICAR(referencia.count() == 2);
-		asignada = asignada;
+		p2::ref<Foo>& mismaAsignada = asignada;
+		asignada = mismaAsignada;
 		P2_VERIFICAR(referencia.count() == 2);
 		{
 			p2::ref<Foo> aliasMismoControl = referencia;
