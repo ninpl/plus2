@@ -102,6 +102,21 @@ bool prueba_conj()
 	P2_VERIFICAR(!conjunto.contains("world"));
 	P2_VERIFICAR(conjunto.index_of("world") == -1);
 
+	p2::conj<int> aliasSinOrden;
+	aliasSinOrden.add_unsorted(5);
+	aliasSinOrden.add_unsorted(aliasSinOrden.at(0).value());
+	P2_VERIFICAR(aliasSinOrden.len() == 2);
+	P2_VERIFICAR(aliasSinOrden.at(1).value() == 5);
+
+	p2::conj<int> aliasOrdenado;
+	aliasOrdenado.add_unsorted(5);
+	aliasOrdenado.add_unsorted(3);
+	bool valorDuplicadoAlias = false;
+	try { aliasOrdenado.add(aliasOrdenado.at(0).value()); }
+	catch (p2::excepcion_conj) { valorDuplicadoAlias = true; }
+	P2_VERIFICAR(valorDuplicadoAlias);
+	P2_VERIFICAR(aliasOrdenado.len() == 2);
+
 	p2::conj<int> insercionOrdenada;
 	insercionOrdenada.add(10);
 	insercionOrdenada.add(2);
