@@ -84,6 +84,14 @@ namespace p2
 		template<typename U>
 		T& insertar_impl(size_t indice, U&& valor)
 		{
+			if constexpr (std::is_same_v<std::remove_cv_t<std::remove_reference_t<U>>, T>) {
+				for (size_t i = 0; i < m_length; ++i) {
+					if (std::addressof(valor) != m_buffer + i) continue;
+					T temporal(std::forward<U>(valor));
+					return insertar_impl(indice, std::move_if_noexcept(temporal));
+				}
+			}
+
 			if (m_length < m_allocSize) {
 				if constexpr (std::is_nothrow_move_assignable_v<T> && (std::is_nothrow_move_constructible_v<T> || std::is_copy_constructible_v<T>)) {
 					traits::construct(m_allocator, m_buffer + m_length, std::move_if_noexcept(m_buffer[m_length - 1]));
