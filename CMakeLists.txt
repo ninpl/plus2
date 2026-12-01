@@ -6,6 +6,24 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+add_library(cabeceras_aisladas OBJECT
+	tests/cabeceras/p2string.cpp
+	tests/cabeceras/p2lista.cpp
+	tests/cabeceras/p2dicc.cpp
+	tests/cabeceras/p2ref.cpp
+	tests/cabeceras/p2func.cpp
+	tests/cabeceras/p2archivo.cpp
+	tests/cabeceras/p2buffer.cpp
+	tests/cabeceras/p2tablahash.cpp
+	tests/cabeceras/p2conj.cpp
+	tests/cabeceras/p2ruta.cpp
+	tests/cabeceras/p2test.cpp
+)
+
+target_include_directories(cabeceras_aisladas PRIVATE
+	${CMAKE_CURRENT_SOURCE_DIR}/plus2
+)
+
 add_executable(pruebas_plus2
 	tests/pruebas.cpp
 	tests/implementacion.cpp
