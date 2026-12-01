@@ -1,6 +1,7 @@
 #include <cstdio>
 #include <cstdint>
 #include <utility>
+#include <type_traits>
 #include "p2string.h"
 #include "p2tablahash.h"
 
@@ -26,6 +27,14 @@ namespace
 		FooTablaHash& operator=(FooTablaHash&& otro) noexcept { num = otro.num; otro.num = -1; return *this; }
 	};
 }
+
+using entrada_prueba_tablahash = p2::tabla_hash<int, int>::entry;
+static_assert(std::is_const_v<std::remove_reference_t<decltype(std::declval<entrada_prueba_tablahash&>().key())>>,
+	"Las claves de p2::tabla_hash deben ser inmutables");
+static_assert(std::is_const_v<std::remove_reference_t<decltype(std::declval<entrada_prueba_tablahash&>().hash())>>,
+	"Los hashes de p2::tabla_hash deben ser inmutables");
+static_assert(!std::is_const_v<std::remove_reference_t<decltype(std::declval<entrada_prueba_tablahash&>().value())>>,
+	"Los valores de p2::tabla_hash deben poder modificarse");
 
 bool prueba_tablahash()
 {
