@@ -1,2 +1,3 @@
 #define P2_IMPL
 #include "p2string.h"
+#include "p2archivo.h"
