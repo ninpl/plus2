@@ -19,6 +19,7 @@ add_executable(pruebas_plus2
 	tests/prueba_tablahash.cpp
 	tests/prueba_conj.cpp
 	tests/prueba_ruta.cpp
+	tests/prueba_test.cpp
 )
 
 target_include_directories(pruebas_plus2 PRIVATE
