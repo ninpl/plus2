@@ -49,24 +49,6 @@ bool prueba_archivo()
 	P2_VERIFICAR(errorApertura);
 
 	{
-		p2::archivo abierto(rutaBinaria);
-		abierto.open(p2::modo_archivo::lectura);
-		bool modoInvalidoConRuta = false;
-		try { abierto.open(rutaTexto, p2::modo_archivo::ninguno); }
-		catch (const p2::excepcion_archivo&) { modoInvalidoConRuta = true; }
-		P2_VERIFICAR(modoInvalidoConRuta);
-		P2_VERIFICAR(abierto.get_mode() == p2::modo_archivo::lectura);
-
-		bool modoDesconocido = false;
-		try { abierto.open(static_cast<p2::modo_archivo>(255)); }
-		catch (const p2::excepcion_archivo&) { modoDesconocido = true; }
-		P2_VERIFICAR(modoDesconocido);
-		P2_VERIFICAR(abierto.get_mode() == p2::modo_archivo::lectura);
-		P2_VERIFICAR(abierto.read<DatosBinarios>().primero == 0xC0DECA77);
-		abierto.close();
-	}
-
-	{
 		p2::archivo archivo(rutaBinaria);
 		archivo.open(p2::modo_archivo::escritura);
 		P2_VERIFICAR(archivo.get_mode() == p2::modo_archivo::escritura);
@@ -92,6 +74,24 @@ bool prueba_archivo()
 		P2_VERIFICAR(leidos.tercero == datos.tercero);
 		P2_VERIFICAR(archivo.eof());
 		archivo.close();
+	}
+
+	{
+		p2::archivo abierto(rutaBinaria);
+		abierto.open(p2::modo_archivo::lectura);
+		bool modoInvalidoConRuta = false;
+		try { abierto.open(rutaTexto, p2::modo_archivo::ninguno); }
+		catch (const p2::excepcion_archivo&) { modoInvalidoConRuta = true; }
+		P2_VERIFICAR(modoInvalidoConRuta);
+		P2_VERIFICAR(abierto.get_mode() == p2::modo_archivo::lectura);
+
+		bool modoDesconocido = false;
+		try { abierto.open(static_cast<p2::modo_archivo>(255)); }
+		catch (const p2::excepcion_archivo&) { modoDesconocido = true; }
+		P2_VERIFICAR(modoDesconocido);
+		P2_VERIFICAR(abierto.get_mode() == p2::modo_archivo::lectura);
+		P2_VERIFICAR(abierto.read<DatosBinarios>().primero == 0xC0DECA77);
+		abierto.close();
 	}
 
 	P2_VERIFICAR(p2::archivo_existe(rutaBinaria));
@@ -172,7 +172,8 @@ bool prueba_archivo()
 		P2_VERIFICAR(segundoOrigen.get_mode() == p2::modo_archivo::ninguno);
 		P2_VERIFICAR(asignado.get_mode() == p2::modo_archivo::lectura);
 		P2_VERIFICAR(asignado.read<DatosBinarios>().tercero == 99);
-		asignado = std::move(asignado);
+		p2::archivo& mismaAsignada = asignado;
+		asignado = std::move(mismaAsignada);
 		P2_VERIFICAR(asignado.get_mode() == p2::modo_archivo::lectura);
 		asignado.close();
 	}
