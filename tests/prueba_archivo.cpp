@@ -47,6 +47,24 @@ bool prueba_archivo()
 	P2_VERIFICAR(errorApertura);
 
 	{
+		p2::archivo abierto(rutaBinaria);
+		abierto.open(p2::modo_archivo::lectura);
+		bool modoInvalidoConRuta = false;
+		try { abierto.open(rutaTexto, p2::modo_archivo::ninguno); }
+		catch (const p2::excepcion_archivo&) { modoInvalidoConRuta = true; }
+		P2_VERIFICAR(modoInvalidoConRuta);
+		P2_VERIFICAR(abierto.get_mode() == p2::modo_archivo::lectura);
+
+		bool modoDesconocido = false;
+		try { abierto.open(static_cast<p2::modo_archivo>(255)); }
+		catch (const p2::excepcion_archivo&) { modoDesconocido = true; }
+		P2_VERIFICAR(modoDesconocido);
+		P2_VERIFICAR(abierto.get_mode() == p2::modo_archivo::lectura);
+		P2_VERIFICAR(abierto.read<DatosBinarios>().primero == 0xC0DECA77);
+		abierto.close();
+	}
+
+	{
 		p2::archivo archivo(rutaBinaria);
 		archivo.open(p2::modo_archivo::escritura);
 		P2_VERIFICAR(archivo.get_mode() == p2::modo_archivo::escritura);
