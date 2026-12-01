@@ -15,7 +15,8 @@ namespace
 
 	struct ObjetoMetodo
 	{
-		int duplicar(int valor) const { return valor * 2; }
+		int valor = 0;
+		int duplicar(int dato) const { return dato * 2; }
 	};
 
 	struct FuncionCopiableConFallo
@@ -87,6 +88,19 @@ bool prueba_func()
 	MetodoDuplicar metodoNulo = nullptr;
 	p2::func<int(const ObjetoMetodo&, int)> wrapperMetodoNulo = metodoNulo;
 	P2_VERIFICAR(wrapperMetodoNulo == nullptr);
+
+	using MiembroValor = int ObjetoMetodo::*;
+	MiembroValor miembroNulo = nullptr;
+	p2::func<int(const ObjetoMetodo&)> wrapperMiembroNulo = miembroNulo;
+	P2_VERIFICAR(wrapperMiembroNulo == nullptr);
+	P2_VERIFICAR(wrapperMiembroNulo(ObjetoMetodo{}) == 0);
+
+	MiembroValor miembroValor = &ObjetoMetodo::valor;
+	p2::func<int(const ObjetoMetodo&)> wrapperMiembro = miembroValor;
+	ObjetoMetodo objetoMetodo;
+	objetoMetodo.valor = 37;
+	P2_VERIFICAR(wrapperMiembro != nullptr);
+	P2_VERIFICAR(wrapperMiembro(objetoMetodo) == 37);
 
 	p2::func<int(int, int)> sumar = [](int a, int b) { return a + b; };
 	P2_VERIFICAR(sumar(12, 8) == 20);
