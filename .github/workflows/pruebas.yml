@@ -52,7 +52,7 @@ jobs:
       - name: Configurar MSVC
         if: runner.os == 'Windows'
         shell: pwsh
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_CXX_FLAGS=/W4 /permissive-"
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_CXX_FLAGS=/W4 /permissive- /EHsc"
 
       - name: Compilar batería de pruebas
         run: cmake --build build --config Release --parallel
