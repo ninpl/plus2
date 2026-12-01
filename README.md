@@ -1,0 +1,101 @@
+<div align="center">
+
+```ocaml
+NUNCA OMITIR / IGNORAR / EVITAR LEERME
+```
+
+</div>
+
+<h1 align="center">
+  <br>
+  plus2
+  <br>
+</h1>
+
+<h4 align="center">Plus2 es una colección de bibliotecas minimalistas, compuestas por un único archivo de cabecera, que implementan funcionalidades básicas.</h4>
+
+<p align="center">
+  <a href="https://cppreference.com/cpp/17">
+    <img src="https://img.shields.io/badge/cpp-17-blue"
+         alt="cpp">
+  </a>
+  <a href="https://www.jetbrains.com/es-es/clion/">
+    <img src="https://img.shields.io/badge/Clion-2026-blue">
+  </a>
+</p>
+
+<pre align="center">
+  <a href="#configuracion">CONFIGURACION</a> • <a href="#dependencias">DEPENDENCIAS</a> • <a href="#descargar">DESCARGAR</a> • <a href="#colaboradores">COLABORADORES</a> • <a href="#licencia">LICENCIA</a>
+</pre>
+
+<p align="center">
+  <sup>
+      <sup>
+            Español,
+            <strike>Ingles</strike>,
+            <strike>Chino (中文)</strike>
+      </sup>
+  </sup>
+</p>
+
+## :octocat: ‎ <sup><sub><samp>¡HOLA! ¡GRACIAS POR VENIR!</samp></sub></sup>
+     
+Plus2 es una colección de bibliotecas minimalistas, compuestas por un único archivo de cabecera, que implementan funcionalidades básicas. Todos los archivos de cabecera pueden incluirse de forma individual; no dependen unos de otros.
+
+## 📦 Características previstas
+
+- 
+
+<div align="center">
+
+```ocaml
+CLIC O TOQUE ❲☰❳ PARA VER EL ESPEJO
+```
+
+</div>
+<p align="right">
+  [<a href="https://github.com/ninpl/plus2">espejo</a>]
+</p>
+
+## ⚙️ <samp>Configuracion</samp>
+
+Requisitos
+
+- C++17 o superior.
+- No se prevén dependencias externas.
+
+## 👥 Colaboradores
+
+1. ¡Bifurcalo!
+2. Crea tu rama de características: `git checkout -b my-new-feature`
+3. Confirme sus cambios: `git commit -am 'Add some feature'`
+4. Empuje la rama: `git push origin my-new-feature`
+5. Envíe una pull request: D
+
+El proyecto ahora es mantenido por [N9+](https://github.com/ninpl) con ayuda de los colaboradores ([lista](https://github.com/ninpl/plus2/graphs/contributors)).
+
+<!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
+<!-- prettier-ignore -->
+
+| [<img src="https://avatars3.githubusercontent.com/u/7427480?s=460&u=6c19110c744836fd6265dd1b4781e6ddd22dd20a&v=4" width="100px;"/><br /><sub><b>N9+</b></sub>](https://ninpl.com/)<br />  |
+ | :-----------------------------------------------------------------------------------------------------------------------------------------------------------: |
+
+<!-- ALL-CONTRIBUTORS-LIST:END -->
+
+## 🙏 <samp>Agradecimientos</samp>
+
+|           |   | Inspiración y Recursos     |         |    Licencia        |
+|:---------:|:-:|:-------------------------------|:--------------------|:----------:|
+|  Readme | 1 | [Harry Kurn](https://github.com/owl4ce)  |   |   [GPL-3.0](https://github.com/owl4ce/dotfiles/blob/ng/LICENSE)         |
+|  contributors-img  | 2 | [Suguru Inatomi](https://github.com/lacolaco)         |   | Sin Licencia |
+|  Shields  | 3 | [Thaddée Tyl](https://github.com/espadrine)         |   | [CC0 LICENSE](https://github.com/badges/shields/blob/master/LICENSE) |
+
+## 📜 <samp>Licencia</samp>
+
+<pre align="center">
+  <a href="https://github.com/ninpl/plus2/blob/master/LICENSE">MIT</a> • <a href="https://ninpl.com">ninpl.com</a> • <a href="https://github.com/ninpl">@ninpl</a>
+</pre>
+
+<pre align="center">
+  <a href="#readme">VOLVER ARRIBA</a>
+</pre>
