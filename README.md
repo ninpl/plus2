@@ -200,7 +200,7 @@ int main()
 }
 ```
 
-El contador de referencias es atómico, pero eso no convierte automáticamente en segura la modificación concurrente del objeto apuntado. El objeto se destruye mediante `delete`, por lo que el puntero debe ser compatible con esa forma de liberación.
+El contador de referencias es atómico, pero eso no convierte automáticamente en segura la modificación concurrente del objeto apuntado. Las copias y liberaciones desde instancias `ref` distintas pueden compartir el contador entre hilos; modificar concurrentemente la misma instancia `ref` sigue requiriendo sincronización externa. El objeto se destruye mediante `delete`, por lo que el puntero debe ser compatible con esa forma de liberación. La construcción y asignación desde un puntero transfieren su propiedad a `ref`: no entregues el mismo puntero sin procesar a más de un control de referencias. `count()` devuelve un `int` saturado en `INT_MAX`, mientras que `use_count()` conserva el recuento en `size_t`.
 
 
 ## `plus2/p2func.h` — Contenedores de funciones
@@ -519,7 +519,7 @@ La integración continua compila y ejecuta la batería de pruebas con los tres c
 
 También se ejecuta una compilación con GCC y **AddressSanitizer + UndefinedBehaviorSanitizer**, incluyendo detección de fugas.
 
-La batería actual contiene **539 comprobaciones** distribuidas entre las once cabeceras. La misma batería pasa en GCC, Clang y MSVC; la variante con GCC también se ejecuta con AddressSanitizer y UndefinedBehaviorSanitizer.
+La batería actual contiene **545 comprobaciones** distribuidas entre las once cabeceras. La misma batería pasa en GCC, Clang y MSVC; la variante con GCC también se ejecuta con AddressSanitizer y UndefinedBehaviorSanitizer.
 
 ### Ejecutar las pruebas localmente
 
