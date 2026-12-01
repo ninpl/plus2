@@ -44,63 +44,6 @@ Plus2 es una colección de bibliotecas minimalistas, compuestas por un único ar
 
 ## 📦 Características previstas
 
-- 
-
-<div align="center">
-
-```ocaml
-CLIC O TOQUE ❲☰❳ PARA VER EL ESPEJO
-```
-
-</div>
-<p align="right">
-  [<a href="https://github.com/ninpl/plus2">espejo</a>]
-</p>
-
-## ⚙️ <samp>Configuracion</samp>
-
-Requisitos
-
-- C++17 o superior.
-- No se prevén dependencias externas.
-
-## 👥 Colaboradores
-
-1. ¡Bifurcalo!
-2. Crea tu rama de características: `git checkout -b my-new-feature`
-3. Confirme sus cambios: `git commit -am 'Add some feature'`
-4. Empuje la rama: `git push origin my-new-feature`
-5. Envíe una pull request: D
-
-El proyecto ahora es mantenido por [N9+](https://github.com/ninpl) con ayuda de los colaboradores ([lista](https://github.com/ninpl/plus2/graphs/contributors)).
-
-<!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
-<!-- prettier-ignore -->
-
-| [<img src="https://avatars3.githubusercontent.com/u/7427480?s=460&u=6c19110c744836fd6265dd1b4781e6ddd22dd20a&v=4" width="100px;"/><br /><sub><b>N9+</b></sub>](https://ninpl.com/)<br />  |
- | :-----------------------------------------------------------------------------------------------------------------------------------------------------------: |
-
-<!-- ALL-CONTRIBUTORS-LIST:END -->
-
-## 🙏 <samp>Agradecimientos</samp>
-
-|           |   | Inspiración y Recursos     |         |    Licencia        |
-|:---------:|:-:|:-------------------------------|:--------------------|:----------:|
-|  Readme | 1 | [Harry Kurn](https://github.com/owl4ce)  |   |   [GPL-3.0](https://github.com/owl4ce/dotfiles/blob/ng/LICENSE)         |
-|  contributors-img  | 2 | [Suguru Inatomi](https://github.com/lacolaco)         |   | Sin Licencia |
-|  Shields  | 3 | [Thaddée Tyl](https://github.com/espadrine)         |   | [CC0 LICENSE](https://github.com/badges/shields/blob/master/LICENSE) |
-
-## 📜 <samp>Licencia</samp>
-
-<pre align="center">
-  <a href="https://github.com/ninpl/plus2/blob/master/LICENSE">MIT</a> • <a href="https://ninpl.com">ninpl.com</a> • <a href="https://github.com/ninpl">@ninpl</a>
-</pre>
-
-<pre align="center">
-  <a href="#readme">VOLVER ARRIBA</a>
-</pre>
-
-
 ## `plus2/p2string.h` — Cadenas de texto
 
 Proporciona `p2::string`, un contenedor dinámico de texto terminado en nulo. Administra su propia memoria, permite modificar el contenido y ofrece operaciones habituales sin depender de `std::string`.
@@ -505,3 +448,58 @@ int main()
 ```
 
 Este sistema no sustituye un framework de pruebas externo completo. Está pensado para mantener pruebas pequeñas y autocontenidas dentro de Plus2.
+
+
+<div align="center">
+
+```ocaml
+CLIC O TOQUE ❲☰❳ PARA VER EL ESPEJO
+```
+
+</div>
+<p align="right">
+  [<a href="https://github.com/ninpl/plus2">espejo</a>]
+</p>
+
+## ⚙️ <samp>Configuracion</samp>
+
+Requisitos
+
+- C++17 o superior.
+- No se prevén dependencias externas.
+
+## 👥 Colaboradores
+
+1. ¡Bifurcalo!
+2. Crea tu rama de características: `git checkout -b my-new-feature`
+3. Confirme sus cambios: `git commit -am 'Add some feature'`
+4. Empuje la rama: `git push origin my-new-feature`
+5. Envíe una pull request: D
+
+El proyecto ahora es mantenido por [N9+](https://github.com/ninpl) con ayuda de los colaboradores ([lista](https://github.com/ninpl/plus2/graphs/contributors)).
+
+<!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
+<!-- prettier-ignore -->
+
+| [<img src="https://avatars3.githubusercontent.com/u/7427480?s=460&u=6c19110c744836fd6265dd1b4781e6ddd22dd20a&v=4" width="100px;"/><br /><sub><b>N9+</b></sub>](https://ninpl.com/)<br />  |
+ | :-----------------------------------------------------------------------------------------------------------------------------------------------------------: |
+
+<!-- ALL-CONTRIBUTORS-LIST:END -->
+
+## 🙏 <samp>Agradecimientos</samp>
+
+|           |   | Inspiración y Recursos     |         |    Licencia        |
+|:---------:|:-:|:-------------------------------|:--------------------|:----------:|
+|  Readme | 1 | [Harry Kurn](https://github.com/owl4ce)  |   |   [GPL-3.0](https://github.com/owl4ce/dotfiles/blob/ng/LICENSE)         |
+|  contributors-img  | 2 | [Suguru Inatomi](https://github.com/lacolaco)         |   | Sin Licencia |
+|  Shields  | 3 | [Thaddée Tyl](https://github.com/espadrine)         |   | [CC0 LICENSE](https://github.com/badges/shields/blob/master/LICENSE) |
+
+## 📜 <samp>Licencia</samp>
+
+<pre align="center">
+  <a href="https://github.com/ninpl/plus2/blob/master/LICENSE">MIT</a> • <a href="https://ninpl.com">ninpl.com</a> • <a href="https://github.com/ninpl">@ninpl</a>
+</pre>
+
+<pre align="center">
+  <a href="#readme">VOLVER ARRIBA</a>
+</pre>
