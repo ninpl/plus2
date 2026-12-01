@@ -30,9 +30,9 @@ bool prueba_string()
 	P2_VERIFICAR(texto == "Hola");
 	P2_VERIFICAR(texto.len() == 4);
 	P2_VERIFICAR(texto.indexof('l') == 2);
-	P2_VERIFICAR(texto.lastindexof('l') == 3);
+	P2_VERIFICAR(texto.lastindexof('l') == 2);
 	P2_VERIFICAR(texto.indexof("la") == 2);
-	P2_VERIFICAR(texto.lastindexof("l") == 3);
+	P2_VERIFICAR(texto.lastindexof("l") == 2);
 	P2_VERIFICAR(texto.contains("ol"));
 	P2_VERIFICAR(texto.contains_nocase("HOLA"));
 	P2_VERIFICAR(texto.startswith("Ho"));
