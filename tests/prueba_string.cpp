@@ -86,6 +86,10 @@ bool prueba_string()
 
 	p2::string numero = "42";
 	P2_VERIFICAR(numero.as_int() == 42);
+	P2_VERIFICAR(p2::string("2147483648").as_int() == (std::numeric_limits<int>::max)());
+	P2_VERIFICAR(p2::string("-2147483649").as_int() == (std::numeric_limits<int>::min)());
+	P2_VERIFICAR(p2::string("no-numero").as_int() == 0);
+	P2_VERIFICAR(p2::string("4294967297").as_uint() == 1u);
 	P2_VERIFICAR(p2::string("12.5").as_float() == 12.5f);
 	P2_VERIFICAR(p2::string("true").as_bool());
 	P2_VERIFICAR(!p2::string("false").as_bool());
