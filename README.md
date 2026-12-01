@@ -383,7 +383,9 @@ int main()
 }
 ```
 
-Los valores y sus hashes son de solo lectura una vez insertados, para mantener estable la identidad del conjunto. Valores distintos con el mismo hash pueden coexistir. Los tipos personalizados deben proporcionar un `THasher` con un método estático `hash(valor)` y una operación de igualdad entre valores.
+Los valores y sus hashes son de solo lectura una vez insertados, y la asignación completa de una entrada está deshabilitada para impedir que se sustituya su identidad. Valores distintos con el mismo hash pueden coexistir. Los tipos personalizados deben proporcionar un `THasher` con un método estático `hash(valor)` y una operación de igualdad entre valores.
+
+Las claves `const char*` se comparan por contenido, pero el conjunto no copia ni posee la memoria apuntada: la cadena debe seguir viva y no cambiar mientras sea un elemento. `add_unsorted` evita la comprobación de duplicados y permite insertar valores repetidos; las búsquedas serán lineales hasta llamar a `sort()`. La ordenación y las inserciones en medio reconstruyen el almacenamiento, por lo que invalidan referencias, punteros e iteradores anteriores. La eliminación conserva el bloque cuando el tipo permite asignación move sin excepciones.
 
 
 ## `plus2/p2ruta.h` — Manipulación de rutas
@@ -521,7 +523,7 @@ La integración continua compila y ejecuta la batería de pruebas con los tres c
 
 También se ejecuta una compilación con GCC y **AddressSanitizer + UndefinedBehaviorSanitizer**, incluyendo detección de fugas.
 
-La batería actual contiene **598 comprobaciones** distribuidas entre las once cabeceras. La misma batería pasa en GCC, Clang y MSVC; la variante con GCC también se ejecuta con AddressSanitizer y UndefinedBehaviorSanitizer.
+La batería actual contiene **613 comprobaciones** distribuidas entre las once cabeceras. La misma batería pasa en GCC, Clang y MSVC; la variante con GCC también se ejecuta con AddressSanitizer y UndefinedBehaviorSanitizer.
 
 ### Ejecutar las pruebas localmente
 
