@@ -31,6 +31,12 @@ namespace
 
 static_assert(std::is_const_v<std::remove_reference_t<decltype(std::declval<p2::par_dicc<int, int>&>().key())>>,
 	"Las claves de p2::dicc deben ser inmutables una vez insertadas");
+static_assert(!std::is_assignable_v<p2::par_dicc<int, int>&, const p2::par_dicc<int, int>&>,
+	"No debe poder reemplazarse un par completo y modificar su clave");
+static_assert(!std::is_assignable_v<p2::par_dicc<int, int>&, p2::par_dicc<int, int>&&>,
+	"No debe poder moverse un par completo y modificar su clave");
+static_assert(std::is_assignable_v<decltype(std::declval<p2::par_dicc<int, int>&>().value()), int>,
+	"El valor del par debe seguir siendo modificable");
 
 bool prueba_dicc()
 {
@@ -117,6 +123,9 @@ bool prueba_dicc()
 	inicializado.sort(comparar_pares);
 	P2_VERIFICAR(inicializado.get_pair_at(0).key() == 1);
 	P2_VERIFICAR(inicializado.get_pair_at(2).key() == 3);
+	P2_VERIFICAR(inicializado[1] == 10);
+	P2_VERIFICAR(inicializado[2] == 20);
+	P2_VERIFICAR(inicializado[3] == 30);
 
 	p2::dicc<int, int> copia(inicializado);
 	P2_VERIFICAR(copia.len() == 3);
@@ -148,6 +157,13 @@ bool prueba_dicc()
 	}
 
 	P2_VERIFICAR(instancias_elemento_dicc == 0);
+
+	p2::dicc<int, int> asignacionSegura = { { 1, 10 }, { 2, 20 } };
+	p2::par_dicc<int, int>* direccionEntrada = &asignacionSegura.get_pair_at(0);
+	asignacionSegura.remove_at(0);
+	P2_VERIFICAR(&asignacionSegura.get_pair_at(0) == direccionEntrada);
+	P2_VERIFICAR(asignacionSegura.get_pair_at(0).key() == 2);
+	P2_VERIFICAR(asignacionSegura.get_pair_at(0).value() == 20);
 
 #undef P2_VERIFICAR
 
