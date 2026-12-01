@@ -560,7 +560,7 @@ namespace p2
 		const int n = std::vsnprintf(nullptr, 0, formato, copia); va_end(copia);
 		if (n >= 0) {
 			r.ensure_memory(static_cast<size_t>(n) + 1);
-			std::vsnprintf(r.m_buffer, r.m_allocSize, formato, args);
+			std::vsnprintf(const_cast<char*>(r.c_str()), r.allocsize(), formato, args);
 			r.set_length_unsafe(static_cast<size_t>(n));
 		}
 		va_end(args);
