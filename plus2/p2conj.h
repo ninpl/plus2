@@ -49,8 +49,6 @@ namespace p2
 		entrada_conj(uint64_t hash, const T& valor) : m_hash(hash), m_value(valor) {}
 		entrada_conj(uint64_t hash, T&& valor) : m_hash(hash), m_value(std::move(valor)) {}
 
-		uint64_t& hash() { return m_hash; }
-		T& value() { return m_value; }
 		const uint64_t& hash() const { return m_hash; }
 		const T& value() const { return m_value; }
 	};
