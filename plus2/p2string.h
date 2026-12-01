@@ -195,6 +195,7 @@ namespace p2
 #include <cstdlib>
 #include <cstring>
 #include <limits>
+#include <memory>
 #include <new>
 #include <utility>
 
@@ -453,10 +454,13 @@ namespace p2
 		va_list copia; va_copy(copia, args);
 		const int n = std::vsnprintf(nullptr, 0, formato, copia); va_end(copia);
 		if (n < 0) { va_end(args); return; }
-		char* temporal = static_cast<char*>(std::malloc(static_cast<size_t>(n) + 1));
-		if (temporal == nullptr) { va_end(args); throw std::bad_alloc(); }
-		std::vsnprintf(temporal, static_cast<size_t>(n) + 1, formato, args); va_end(args);
-		append(temporal, static_cast<size_t>(n)); std::free(temporal);
+		std::unique_ptr<char, decltype(&std::free)> temporal(
+			static_cast<char*>(std::malloc(static_cast<size_t>(n) + 1)), &std::free);
+		if (!temporal) { va_end(args); throw std::bad_alloc(); }
+		const int escritos = std::vsnprintf(temporal.get(), static_cast<size_t>(n) + 1, formato, args);
+		va_end(args);
+		if (escritos < 0) return;
+		append(temporal.get(), static_cast<size_t>(escritos));
 	}
 
 	string& string::operator+=(const char* texto) { append(texto); return *this; }
