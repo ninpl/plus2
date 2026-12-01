@@ -123,7 +123,7 @@ int main()
 }
 ```
 
-La lista administra la vida de sus elementos. Las referencias, punteros e iteradores pueden invalidarse al ampliar la capacidad, insertar o eliminar elementos.
+La lista administra la vida de sus elementos. Las referencias, punteros e iteradores pueden invalidarse al ampliar la capacidad, insertar o eliminar elementos. `insert(indice)` devuelve una referencia al elemento creado y lanza `std::out_of_range` si el índice no es válido; las sobrecargas que reciben un valor ignoran índices no válidos. `indexof` devuelve `-1` cuando no encuentra el elemento y lanza `std::overflow_error` si la posición encontrada no cabe en `int`.
 
 
 ## `plus2/p2dicc.h` — Diccionarios
@@ -519,7 +519,7 @@ La integración continua compila y ejecuta la batería de pruebas con los tres c
 
 También se ejecuta una compilación con GCC y **AddressSanitizer + UndefinedBehaviorSanitizer**, incluyendo detección de fugas.
 
-La batería actual contiene **518 comprobaciones** distribuidas entre las once cabeceras. La misma batería pasa en GCC, Clang y MSVC; la variante con GCC también se ejecuta con AddressSanitizer y UndefinedBehaviorSanitizer.
+La batería actual contiene **531 comprobaciones** distribuidas entre las once cabeceras. La misma batería pasa en GCC, Clang y MSVC; la variante con GCC también se ejecuta con AddressSanitizer y UndefinedBehaviorSanitizer.
 
 ### Ejecutar las pruebas localmente
 
