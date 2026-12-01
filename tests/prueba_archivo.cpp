@@ -63,6 +63,7 @@ bool prueba_archivo()
 		archivo.open(p2::modo_archivo::lectura);
 		P2_VERIFICAR(archivo.get_mode() == p2::modo_archivo::lectura);
 		P2_VERIFICAR(archivo.size() == sizeof(DatosBinarios));
+		P2_VERIFICAR(archivo.pos() == 0);
 		P2_VERIFICAR(!archivo.eof());
 
 		const DatosBinarios leidos = archivo.read<DatosBinarios>();
@@ -131,6 +132,18 @@ bool prueba_archivo()
 		P2_VERIFICAR(movido.get_mode() == p2::modo_archivo::lectura);
 		P2_VERIFICAR(movido.read<DatosBinarios>().primero == 0xC0DECA77);
 		movido.close();
+
+		p2::archivo asignado(rutaTexto);
+		asignado.open(p2::modo_archivo::lectura);
+		p2::archivo segundoOrigen(rutaBinaria);
+		segundoOrigen.open(p2::modo_archivo::lectura);
+		asignado = std::move(segundoOrigen);
+		P2_VERIFICAR(segundoOrigen.get_mode() == p2::modo_archivo::ninguno);
+		P2_VERIFICAR(asignado.get_mode() == p2::modo_archivo::lectura);
+		P2_VERIFICAR(asignado.read<DatosBinarios>().tercero == 99);
+		asignado = std::move(asignado);
+		P2_VERIFICAR(asignado.get_mode() == p2::modo_archivo::lectura);
+		asignado.close();
 	}
 
 	std::remove(rutaBinaria);
