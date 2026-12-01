@@ -70,6 +70,9 @@ namespace p2
 			if constexpr (std::is_pointer_v<almacenada> || std::is_member_function_pointer_v<almacenada>) {
 				if (funcion == nullptr) return nullptr;
 			}
+			else if constexpr (std::is_same_v<almacenada, std::function<TResult(TArgs...)>>) {
+				if (!funcion) return nullptr;
+			}
 			return new detalle::func_modelo<almacenada, TResult, TArgs...>(std::forward<TFunc>(funcion));
 		}
 
