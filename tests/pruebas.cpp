@@ -1,10 +1,17 @@
 #include <cstdio>
 
 bool prueba_string();
+bool prueba_lista();
 
 int main()
 {
-	const bool cadenaCorrecta = prueba_string();
-	std::puts(cadenaCorrecta ? "[OK] p2string" : "[ERROR] p2string");
-	return cadenaCorrecta ? 0 : 1;
+	bool correcto = true;
+
+	if (prueba_string()) std::puts("[OK] p2string");
+	else { std::puts("[ERROR] p2string"); correcto = false; }
+
+	if (prueba_lista()) std::puts("[OK] p2lista");
+	else { std::puts("[ERROR] p2lista"); correcto = false; }
+
+	return correcto ? 0 : 1;
 }
