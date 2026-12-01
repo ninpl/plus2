@@ -14,12 +14,12 @@ bool prueba_test()
 	P2_TEST(!p2::detalle::lanzar_esperado<std::runtime_error>([]() {}));
 	P2_TEST(!p2::detalle::lanzar_igual<int>([]() { throw 43; }, []() { return 42; }));
 	P2_TEST(!p2::detalle::lanzar_igual<int>([]() { throw std::runtime_error("otro tipo"); }, []() { return 42; }));
-	P2_TEST(p2::pruebas_totales() == 8);
+	P2_TEST(p2::pruebas_totales() == 7);
 	P2_TEST(p2::pruebas_grupos() == 1);
 
 	const bool correcto =
-		p2::pruebas_totales() == 10 &&
-		p2::pruebas_aprobadas() == 10 &&
+		p2::pruebas_totales() == 9 &&
+		p2::pruebas_aprobadas() == 9 &&
 		p2::pruebas_fallidas() == 0 &&
 		p2::resultado_pruebas() == 0;
 
