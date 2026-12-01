@@ -284,6 +284,14 @@ namespace p2
 				return;
 			}
 
+			if constexpr (std::is_nothrow_move_assignable_v<pair>) {
+				for (size_t i = indice; i + 1 < m_length; ++i)
+					m_pairs[i] = std::move(m_pairs[i + 1]);
+				traits::destroy(m_allocator, m_pairs + m_length - 1);
+				--m_length;
+				return;
+			}
+
 			pair* nuevo = traits::allocate(m_allocator, m_allocSize);
 			size_t construidos = 0;
 			try {
