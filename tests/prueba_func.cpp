@@ -79,6 +79,9 @@ bool prueba_func()
 	std::function<long(int)> funcionStdCompatibleVacia;
 	p2::func<int(int)> wrapperStdCompatible = funcionStdCompatibleVacia;
 	P2_VERIFICAR(wrapperStdCompatible == nullptr);
+	p2::func<int(int)> asignacionStdVacia = funcion_doble;
+	asignacionStdVacia = funcionStdCompatibleVacia;
+	P2_VERIFICAR(asignacionStdVacia == nullptr);
 
 	using MetodoDuplicar = int(ObjetoMetodo::*)(int) const;
 	MetodoDuplicar metodoNulo = nullptr;
