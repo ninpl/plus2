@@ -5,3 +5,16 @@ project(Plus2 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_executable(pruebas_plus2
+	tests/pruebas.cpp
+	tests/implementacion.cpp
+	tests/prueba_string.cpp
+)
+
+target_include_directories(pruebas_plus2 PRIVATE
+	${CMAKE_CURRENT_SOURCE_DIR}/plus2
+)
+
+enable_testing()
+add_test(NAME pruebas_plus2 COMMAND pruebas_plus2)
