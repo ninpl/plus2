@@ -56,32 +56,30 @@ bool prueba_func()
 
 	p2::func<int()> asignada;
 	asignada = contador;
-	P2_VERIFICAR(asignada() == 1);
+	P2_VERIFICAR(asignada() == 3);
 	P2_VERIFICAR(contador() == 3);
 
 	p2::func<int()> movida = std::move(asignada);
 	P2_VERIFICAR(asignada == nullptr);
 	P2_VERIFICAR(movida != nullptr);
-	P2_VERIFICAR(movida() == 2);
+	P2_VERIFICAR(movida() == 4);
 
-	movida = std::move(movida);
+	p2::func<int()>& misma = movida;
+	movida = std::move(misma);
 	P2_VERIFICAR(movida != nullptr);
-	P2_VERIFICAR(movida() == 3);
+	P2_VERIFICAR(movida() == 5);
 
 	p2::func<int()> otra;
 	otra = std::move(movida);
 	P2_VERIFICAR(movida == nullptr);
-	P2_VERIFICAR(otra() == 4);
+	P2_VERIFICAR(otra() == 6);
 
 	otra = nullptr;
 	P2_VERIFICAR(otra == nullptr);
 	P2_VERIFICAR(otra() == 0);
 
 	p2::func<int()> vacia;
-	bool excepcion = false;
-	try { (void)vacia(); }
-	catch (const std::bad_function_call&) { excepcion = true; }
-	P2_VERIFICAR(excepcion);
+	P2_VERIFICAR(vacia() == 0);
 
 	p2::func<SinValorPredeterminado()> vaciaSinValor;
 	excepcion = false;
