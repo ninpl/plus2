@@ -123,6 +123,19 @@ namespace p2
 			if (!m_ordenada) sort();
 		}
 
+		template<typename TValor>
+		TValue& agregar_ordenado(const TKey& clave, TValor&& valor)
+		{
+			ordenar_si_necesario();
+			const uint64_t hash = THasher::hash(clave);
+			if (buscar_indice(clave, hash) != -1) throw excepcion_tablahash::clave_duplicada;
+
+			auto posicion = std::upper_bound(m_entries.begin(), m_entries.end(), hash,
+				[](uint64_t valorHash, const entry& elemento) { return valorHash < elemento.hash(); });
+			auto nuevo = m_entries.emplace(posicion, hash, clave, std::forward<TValor>(valor));
+			return nuevo->value();
+		}
+
 	public:
 		tabla_hash() = default;
 		tabla_hash(const tabla_hash&) = default;
@@ -155,29 +168,26 @@ namespace p2
 			return m_entries.back().value();
 		}
 
-		TValue& add(const TKey& clave)
+		void add_unsorted(const TKey& clave, const TValue& valor)
 		{
-			ordenar_si_necesario();
 			const uint64_t hash = THasher::hash(clave);
-			if (buscar_indice(clave, hash) != -1) throw excepcion_tablahash::clave_duplicada;
-
-			auto posicion = std::upper_bound(m_entries.begin(), m_entries.end(), hash,
-				[](uint64_t valor, const entry& elemento) { return valor < elemento.hash(); });
-			auto nuevo = m_entries.emplace(posicion, hash, clave, TValue{});
-			return nuevo->value();
+			m_entries.emplace_back(hash, clave, valor);
+			m_ordenada = false;
 		}
+
+		TValue& add(const TKey& clave) { return agregar_ordenado(clave, TValue{}); }
 
 		void add(const TKey& clave, const TValue& valor, bool ordenar = true)
 		{
-			if (ordenar) add(clave) = valor;
-			else add_unsorted(clave) = valor;
+			if (ordenar) agregar_ordenado(clave, valor);
+			else add_unsorted(clave, valor);
 		}
 
 		void set(const TKey& clave, const TValue& valor)
 		{
 			const int indice = buscar_indice(clave);
 			if (indice == -1) {
-				add(clave) = valor;
+				agregar_ordenado(clave, valor);
 				return;
 			}
 			m_entries[static_cast<size_t>(indice)].value() = valor;
