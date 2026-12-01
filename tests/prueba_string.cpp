@@ -70,6 +70,10 @@ bool prueba_string()
 	P2_VERIFICAR(formato == "valor=42");
 	formato.appendf(" / %.1f", 3.5);
 	P2_VERIFICAR(formato == "valor=42 / 3.5");
+
+	p2::string autoformato = "inicio";
+	autoformato.appendf("-%s", autoformato.c_str());
+	P2_VERIFICAR(autoformato == "inicio-inicio");
 	P2_VERIFICAR(p2::strprintf("id-%d", 7) == "id-7");
 
 	p2::stringsplit partes("a;b;c;", ";");
