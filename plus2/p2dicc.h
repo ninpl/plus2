@@ -47,7 +47,6 @@ namespace p2
 		par_dicc& operator=(const par_dicc&) = default;
 		par_dicc& operator=(par_dicc&&) noexcept(std::is_nothrow_move_assignable<TKey>::value && std::is_nothrow_move_assignable<TValue>::value) = default;
 
-		TKey& key() { return m_key; }
 		const TKey& key() const { return m_key; }
 		TValue& value() { return m_value; }
 		const TValue& value() const { return m_value; }
