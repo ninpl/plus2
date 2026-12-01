@@ -37,6 +37,7 @@ namespace p2
 		const char* c_str() const;
 		bool is_null() const;
 
+		/// Devuelve -1 si no encuentra el texto; lanza overflow_error si el índice no cabe en int.
 		int indexof(char caracter) const;
 		int indexof(const char* texto) const;
 		int lastindexof(char caracter) const;
@@ -150,6 +151,7 @@ namespace p2
 		stringview& operator=(const stringview& otra);
 		operator string() const;
 		operator const char*() const;
+		/// Devuelve el inicio del tramo; no garantiza un terminador nulo en su límite.
 		const char* c_str() const;
 		const char* data() const;
 		size_t len() const;
@@ -230,6 +232,13 @@ namespace p2
 		inline size_t longitud_con_nulo(size_t longitud)
 		{
 			return sumar_tamano(longitud, 1);
+		}
+
+		inline int indice_entero(size_t indice)
+		{
+			if (indice > static_cast<size_t>((std::numeric_limits<int>::max)()))
+				throw std::overflow_error("p2::string: índice fuera del rango int");
+			return static_cast<int>(indice);
 		}
 
 		inline bool normalizar_inicio(intptr_t inicio, size_t longitud, size_t& resultado) noexcept
@@ -319,31 +328,31 @@ namespace p2
 	{
 		if (m_buffer == nullptr || caracter == '\0') return -1;
 		const char* p = std::strchr(m_buffer, caracter);
-		return p != nullptr ? static_cast<int>(p - m_buffer) : -1;
+		return p != nullptr ? detalle::indice_entero(static_cast<size_t>(p - m_buffer)) : -1;
 	}
 
 	int string::indexof(const char* texto) const
 	{
 		if (m_buffer == nullptr || texto == nullptr) return -1;
 		const char* p = std::strstr(m_buffer, texto);
-		return p != nullptr ? static_cast<int>(p - m_buffer) : -1;
+		return p != nullptr ? detalle::indice_entero(static_cast<size_t>(p - m_buffer)) : -1;
 	}
 
 	int string::lastindexof(char caracter) const
 	{
 		if (m_buffer == nullptr) return -1;
-		for (size_t i = m_length; i > 0; --i) if (m_buffer[i - 1] == caracter) return static_cast<int>(i - 1);
+		for (size_t i = m_length; i > 0; --i) if (m_buffer[i - 1] == caracter) return detalle::indice_entero(i - 1);
 		return -1;
 	}
 
 	int string::lastindexof(const char* texto) const
 	{
 		if (m_buffer == nullptr || texto == nullptr) return -1;
-		if (*texto == '\0') return static_cast<int>(m_length);
+		if (*texto == '\0') return detalle::indice_entero(m_length);
 		const char* p = m_buffer;
 		const char* ultima = nullptr;
 		while ((p = std::strstr(p, texto)) != nullptr) { ultima = p; ++p; }
-		return ultima != nullptr ? static_cast<int>(ultima - m_buffer) : -1;
+		return ultima != nullptr ? detalle::indice_entero(static_cast<size_t>(ultima - m_buffer)) : -1;
 	}
 
 	bool string::contains(const char* texto) const { return m_buffer != nullptr && texto != nullptr && std::strstr(m_buffer, texto) != nullptr; }
@@ -577,8 +586,10 @@ namespace p2
 
 	char& string::operator[](int indice)
 	{
-		static char nulo = '\0';
-		return m_buffer != nullptr && indice >= 0 && static_cast<size_t>(indice) < m_length ? m_buffer[indice] : nulo;
+		static thread_local char nulo = '\0';
+		if (m_buffer != nullptr && indice >= 0 && static_cast<size_t>(indice) < m_length) return m_buffer[indice];
+		nulo = '\0';
+		return nulo;
 	}
 
 	const char& string::operator[](int indice) const
