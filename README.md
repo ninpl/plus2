@@ -364,3 +364,38 @@ int main()
 ```
 
 `push_map` reserva espacio y avanza la cabeza del buffer antes de que el llamador escriba en los tramos devueltos. Es necesario escribir todos los bytes reservados. Para consultar datos sin consumirlos, utiliza `peek_map`; para obtenerlos y consumirlos, utiliza `take_map`.
+
+
+## `plus2/p2tablahash.h` — Tablas hash
+
+Proporciona `p2::tabla_hash<TKey, TValue>`, un contenedor asociativo que calcula un hash para cada clave y mantiene sus entradas ordenadas por ese valor. Las búsquedas utilizan búsqueda binaria y recorren las entradas con el mismo hash para resolver colisiones comparando las claves.
+
+Incluye:
+
+- Inserción y actualización mediante `add`, `add_unsorted` y `set`.
+- Acceso mediante `operator[]`, búsqueda con `index_of` y consulta con `contains` o `get`.
+- Eliminación por clave o índice, acceso por posición e iteradores.
+- Ordenación de entradas insertadas sin ordenar.
+- Hashes predeterminados para cadenas C, enteros, booleanos, `float` y `double`.
+- Compatibilidad con funciones hash personalizadas.
+
+La implementación de los hashes predeterminados se activa con `P2_IMPL`, definida en una sola unidad de traducción. La tabla y sus operaciones de plantilla están disponibles al incluir la cabecera.
+
+### Ejemplo
+
+```cpp
+#include <cstdio>
+#include <p2tablahash.h>
+
+int main()
+{
+	p2::tabla_hash<int, const char*> nombres;
+	nombres[10] = "Asteria";
+	nombres[20] = "Cid";
+
+	std::printf("%s\n", nombres[10]);
+	return 0;
+}
+```
+
+Las claves se comparan además de comparar sus hashes, por lo que distintas claves con el mismo hash pueden coexistir. Los tipos personalizados deben proporcionar un `THasher` con un método estático `hash(clave)` y una operación de igualdad entre claves.
