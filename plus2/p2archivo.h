@@ -119,8 +119,10 @@ namespace p2
 		void read(T& valor)
 		{
 			static_assert(std::is_trivially_copyable_v<T>, "La lectura binaria requiere un tipo trivialmente copiable");
-			if (read(&valor, sizeof(T)) != sizeof(T))
+			unsigned char temporal[sizeof(T)];
+			if (read(temporal, sizeof(T)) != sizeof(T))
 				throw excepcion_archivo(0, "No se pudo leer el valor binario completo");
+			std::memcpy(&valor, temporal, sizeof(T));
 		}
 
 		template<typename T>
@@ -373,6 +375,7 @@ namespace p2
 
 	const char* archivo::readtoend(size_t* out_size)
 	{
+		if (out_size != nullptr) *out_size = 0;
 		if (m_fh == nullptr) return nullptr;
 		const size_t posicion = pos();
 		const size_t tamanoActual = size();
