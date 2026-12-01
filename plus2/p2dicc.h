@@ -9,6 +9,7 @@
 #include <stdexcept>
 #include <type_traits>
 #include <utility>
+#include <vector>
 
 #ifndef P2_DICC_ALLOC_STEP
 #define P2_DICC_ALLOC_STEP 16
@@ -44,12 +45,21 @@ namespace p2
 		par_dicc(const TKey& clave, const TValue& valor) : m_key(clave), m_value(valor) {}
 		par_dicc(const par_dicc&) = default;
 		par_dicc(par_dicc&&) noexcept(std::is_nothrow_move_constructible<TKey>::value && std::is_nothrow_move_constructible<TValue>::value) = default;
-		par_dicc& operator=(const par_dicc&) = default;
-		par_dicc& operator=(par_dicc&&) noexcept(std::is_nothrow_move_assignable<TKey>::value && std::is_nothrow_move_assignable<TValue>::value) = default;
+		par_dicc& operator=(const par_dicc&) = delete;
+		par_dicc& operator=(par_dicc&&) = delete;
 
 		const TKey& key() const { return m_key; }
 		TValue& value() { return m_value; }
 		const TValue& value() const { return m_value; }
+
+	private:
+		void move_assign_internal(par_dicc& otro) noexcept(
+			std::is_nothrow_move_assignable<TKey>::value &&
+			std::is_nothrow_move_assignable<TValue>::value)
+		{
+			m_key = std::move(otro.m_key);
+			m_value = std::move(otro.m_value);
+		}
 	};
 
 	template<typename TD, typename TP>
@@ -106,10 +116,17 @@ namespace p2
 			}
 		}
 
+		size_t siguiente_longitud() const
+		{
+			if (m_length >= traits::max_size(m_allocator))
+				throw std::length_error("p2::dicc: tamaño máximo excedido");
+			return m_length + 1;
+		}
+
 		pair& add_pair(const TKey& clave)
 		{
 			pair nuevo(clave);
-			ensure_memory(m_length + 1);
+			ensure_memory(siguiente_longitud());
 			traits::construct(m_allocator, m_pairs + m_length, std::move_if_noexcept(nuevo));
 			return m_pairs[m_length++];
 		}
@@ -117,7 +134,7 @@ namespace p2
 		pair& add_pair(const TKey& clave, const TValue& valor)
 		{
 			pair nuevo(clave, valor);
-			ensure_memory(m_length + 1);
+			ensure_memory(siguiente_longitud());
 			traits::construct(m_allocator, m_pairs + m_length, std::move_if_noexcept(nuevo));
 			return m_pairs[m_length++];
 		}
@@ -208,8 +225,12 @@ namespace p2
 
 		int index_of(const TKey& clave) const
 		{
-			for (size_t i = 0; i < m_length; ++i)
-				if (m_pairs[i].m_key == clave) return static_cast<int>(i);
+			for (size_t i = 0; i < m_length; ++i) {
+				if (m_pairs[i].m_key != clave) continue;
+				if (i > static_cast<size_t>((std::numeric_limits<int>::max)()))
+					throw std::overflow_error("p2::dicc: índice fuera del rango int");
+				return static_cast<int>(i);
+			}
 			return -1;
 		}
 
@@ -270,9 +291,9 @@ namespace p2
 
 		void remove(const TKey& clave)
 		{
-			const int indice = index_of(clave);
-			if (indice < 0) throw excepcion_dicc::clave_inexistente;
-			remove_at(static_cast<size_t>(indice));
+			pair* encontrado = find_key(clave);
+			if (encontrado == nullptr) throw excepcion_dicc::clave_inexistente;
+			remove_at(static_cast<size_t>(encontrado - m_pairs));
 		}
 
 		void remove_at(size_t indice)
@@ -284,9 +305,9 @@ namespace p2
 				return;
 			}
 
-			if constexpr (std::is_nothrow_move_assignable_v<pair>) {
+			if constexpr (std::is_nothrow_move_assignable_v<TKey> && std::is_nothrow_move_assignable_v<TValue>) {
 				for (size_t i = indice; i + 1 < m_length; ++i)
-					m_pairs[i] = std::move(m_pairs[i + 1]);
+					m_pairs[i].move_assign_internal(m_pairs[i + 1]);
 				traits::destroy(m_allocator, m_pairs + m_length - 1);
 				--m_length;
 				return;
@@ -360,10 +381,15 @@ namespace p2
 			if (m_allocSize >= cantidad) return;
 			static_assert(P2_DICC_ALLOC_STEP > 0, "P2_DICC_ALLOC_STEP debe ser mayor que cero");
 
-			const size_t maximo = (std::numeric_limits<size_t>::max)();
+			const size_t maximo = traits::max_size(m_allocator);
+			if (cantidad > maximo) throw std::length_error("Capacidad de p2::dicc demasiado grande");
 			const size_t paso = static_cast<size_t>(P2_DICC_ALLOC_STEP);
-			if (cantidad > maximo - (paso - 1)) throw std::length_error("Capacidad de p2::dicc demasiado grande");
-			const size_t capacidad = ((cantidad + paso - 1) / paso) * paso;
+			const size_t resto = cantidad % paso;
+			size_t capacidad = cantidad;
+			if (resto != 0) {
+				const size_t aumento = paso - resto;
+				capacidad = aumento <= maximo - cantidad ? cantidad + aumento : maximo;
+			}
 
 			pair* nuevo = traits::allocate(m_allocator, capacidad);
 			size_t construidos = 0;
@@ -387,9 +413,28 @@ namespace p2
 		void sort(TFunc comparar)
 		{
 			if (m_length < 2) return;
-			std::sort(m_pairs, m_pairs + m_length, [&comparar](const pair& a, const pair& b) {
-				return comparar(const_cast<pair&>(a), const_cast<pair&>(b)) < 0;
+
+			std::vector<size_t> orden(m_length);
+			for (size_t i = 0; i < m_length; ++i) orden[i] = i;
+			std::sort(orden.begin(), orden.end(), [this, &comparar](size_t a, size_t b) {
+				return comparar(static_cast<const pair&>(m_pairs[a]), static_cast<const pair&>(m_pairs[b])) < 0;
 			});
+
+			pair* nuevo = traits::allocate(m_allocator, m_allocSize);
+			size_t construidos = 0;
+			try {
+				for (size_t indice : orden, ++construidos)
+					traits::construct(m_allocator, nuevo + construidos, std::move_if_noexcept(m_pairs[indice]));
+			}
+			catch (...) {
+				for (size_t i = 0; i < construidos; ++i) traits::destroy(m_allocator, nuevo + i);
+				traits::deallocate(m_allocator, nuevo, m_allocSize);
+				throw;
+			}
+
+			for (size_t i = 0; i < m_length; ++i) traits::destroy(m_allocator, m_pairs + i);
+			traits::deallocate(m_allocator, m_pairs, m_allocSize);
+			m_pairs = nuevo;
 		}
 	};
 }
