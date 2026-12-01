@@ -14,6 +14,8 @@ NUNCA OMITIR / IGNORAR / EVITAR LEERME
 
 <h4 align="center">Plus2 es una colección de bibliotecas minimalistas, compuestas por un único archivo de cabecera, que implementan funcionalidades básicas.</h4>
 
+<p align="center"><strong>Versión preparada: 1.0.0</strong> · La publicación oficial de la etiqueta y la release está pendiente.</p>
+
 <p align="center">
   <a href="https://cppreference.com/cpp/17">
     <img src="https://img.shields.io/badge/cpp-17-blue"
