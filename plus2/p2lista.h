@@ -60,14 +60,23 @@ namespace p2
 		size_t m_allocSize;
 		allocator_type m_allocator;
 
+		size_t siguiente_longitud() const
+		{
+			if (m_length == (std::numeric_limits<size_t>::max)())
+				throw std::length_error("p2::lista: tamaño máximo excedido");
+			return m_length + 1;
+		}
+
 		size_t capacidad_necesaria(size_t cantidad) const
 		{
+			const size_t maximo = traits::max_size(m_allocator);
+			if (cantidad > maximo) throw std::length_error("p2::lista: capacidad máxima excedida");
 			if (m_allocSize >= cantidad) return m_allocSize;
-			const size_t maximo = (std::numeric_limits<size_t>::max)();
-			size_t nueva = m_allocSize == 0 ? 8 : m_allocSize;
+			size_t nueva = m_allocSize == 0 ? (maximo < 8 ? maximo : 8) : m_allocSize;
 			while (nueva < cantidad) {
-				if (nueva > maximo - nueva / 2) { nueva = cantidad; break; }
-				nueva += nueva / 2;
+				const size_t incremento = nueva / 2;
+				if (incremento == 0 || incremento > maximo - nueva) { nueva = cantidad; break; }
+				nueva += incremento;
 			}
 			return nueva;
 		}
@@ -86,7 +95,7 @@ namespace p2
 				}
 			}
 
-			const size_t capacidad = capacidad_necesaria(m_length + 1);
+			const size_t capacidad = capacidad_necesaria(siguiente_longitud());
 			T* nuevo = traits::allocate(m_allocator, capacidad);
 			size_t construidos = 0;
 
@@ -211,7 +220,7 @@ namespace p2
 		void add(const T& elemento)
 		{
 			T copia(elemento);
-			ensure_memory(m_length + 1);
+			ensure_memory(siguiente_longitud());
 			traits::construct(m_allocator, m_buffer + m_length, std::move_if_noexcept(copia));
 			++m_length;
 		}
@@ -219,14 +228,14 @@ namespace p2
 		void add(T&& elemento)
 		{
 			T temporal(std::move(elemento));
-			ensure_memory(m_length + 1);
+			ensure_memory(siguiente_longitud());
 			traits::construct(m_allocator, m_buffer + m_length, std::move(temporal));
 			++m_length;
 		}
 
 		T& add()
 		{
-			ensure_memory(m_length + 1);
+			ensure_memory(siguiente_longitud());
 			traits::construct(m_allocator, m_buffer + m_length);
 			return m_buffer[m_length++];
 		}
@@ -249,10 +258,8 @@ namespace p2
 
 		T& insert(int indice)
 		{
-			if (indice < 0 || static_cast<size_t>(indice) > m_length) {
-				assert(false && "Indice fuera de rango en p2::lista::insert");
+			if (indice < 0 || static_cast<size_t>(indice) > m_length)
 				throw std::out_of_range("Indice fuera de rango en p2::lista::insert");
-			}
 			if (static_cast<size_t>(indice) == m_length) return add();
 			T temporal{};
 			return insertar_impl(static_cast<size_t>(indice), std::move(temporal));
@@ -311,7 +318,11 @@ namespace p2
 
 		int indexof(const T& elemento) const
 		{
-			for (size_t i = 0; i < m_length; ++i) if (m_buffer[i] == elemento) return static_cast<int>(i);
+			for (size_t i = 0; i < m_length; ++i) if (m_buffer[i] == elemento) {
+				if (i > static_cast<size_t>((std::numeric_limits<int>::max)()))
+					throw std::overflow_error("p2::lista: índice fuera del rango int");
+				return static_cast<int>(i);
+			}
 			return -1;
 		}
 
