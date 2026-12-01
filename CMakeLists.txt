@@ -13,6 +13,7 @@ add_executable(pruebas_plus2
 	tests/prueba_lista.cpp
 	tests/prueba_dicc.cpp
 	tests/prueba_ref.cpp
+	tests/prueba_func.cpp
 )
 
 target_include_directories(pruebas_plus2 PRIVATE
