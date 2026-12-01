@@ -158,7 +158,7 @@ namespace p2
 		void ensure_capacity(size_t capacidad)
 		{
 			if (capacidad <= m_capacity) return;
-			const size_t maximo = std::numeric_limits<size_t>::max();
+			const size_t maximo = (std::numeric_limits<size_t>::max)();
 			size_t nueva = m_capacity;
 			if (nueva <= maximo - nueva / 2) nueva += nueva / 2;
 			else nueva = capacidad;
@@ -168,7 +168,7 @@ namespace p2
 
 		void ensure_capacity_for_push(size_t cantidad)
 		{
-			if (cantidad > std::numeric_limits<size_t>::max() - m_size)
+			if (cantidad > (std::numeric_limits<size_t>::max)() - m_size)
 				throw excepcion_buffer::nueva_capacidad_insuficiente;
 			ensure_capacity(m_size + cantidad);
 		}
@@ -277,14 +277,14 @@ namespace p2
 
 		static size_t capacidad_bytes(size_t capacidad)
 		{
-			if (capacidad > std::numeric_limits<size_t>::max() / sizeof(T))
+			if (capacidad > (std::numeric_limits<size_t>::max)() / sizeof(T))
 				throw excepcion_buffer::capacidad_invalida;
 			return capacidad * sizeof(T);
 		}
 
 		static size_t cantidad_bytes(size_t cantidad)
 		{
-			if (cantidad > std::numeric_limits<size_t>::max() / sizeof(T))
+			if (cantidad > (std::numeric_limits<size_t>::max)() / sizeof(T))
 				throw excepcion_buffer::nueva_capacidad_insuficiente;
 			return cantidad * sizeof(T);
 		}
