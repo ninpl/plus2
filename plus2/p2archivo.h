@@ -9,6 +9,21 @@
 
 namespace p2
 {
+	namespace detalle
+	{
+		inline std::string mensaje_error(int codigo)
+		{
+#if defined(_MSC_VER)
+			char mensaje[256] = {};
+			if (strerror_s(mensaje, sizeof(mensaje), codigo) != 0) return "Error de archivo";
+			return std::string(mensaje);
+#else
+			const char* mensaje = std::strerror(codigo);
+			return mensaje != nullptr ? std::string(mensaje) : std::string("Error de archivo");
+#endif
+		}
+	}
+
 	enum class modo_archivo
 	{
 		ninguno,
@@ -32,7 +47,7 @@ namespace p2
 
 	public:
 		explicit excepcion_archivo(int codigo)
-			: std::runtime_error(codigo != 0 ? std::strerror(codigo) : "Error de archivo"), m_codigo(codigo) {}
+			: std::runtime_error(codigo != 0 ? detalle::mensaje_error(codigo) : std::string("Error de archivo")), m_codigo(codigo) {}
 
 		excepcion_archivo(int codigo, const char* mensaje)
 			: std::runtime_error(mensaje != nullptr ? mensaje : "Error de archivo"), m_codigo(codigo) {}
@@ -42,8 +57,7 @@ namespace p2
 		void posix_error_string(char* buffer, size_t maxlen) const
 		{
 			if (buffer == nullptr || maxlen == 0) return;
-			const char* mensaje = std::strerror(m_codigo);
-			std::snprintf(buffer, maxlen, "%s", mensaje != nullptr ? mensaje : "Error desconocido");
+			std::snprintf(buffer, maxlen, "%s", what());
 		}
 
 		const char* posix_error_string() const noexcept { return what(); }
@@ -270,7 +284,7 @@ namespace p2
 	void archivo::set_pos(size_t posicion)
 	{
 		if (m_fh == nullptr) return;
-		if (posicion > static_cast<size_t>(std::numeric_limits<long>::max()))
+		if (posicion > static_cast<size_t>((std::numeric_limits<long>::max)()))
 			throw excepcion_archivo(EINVAL, "La posicion solicitada excede el limite del archivo");
 		if (std::fseek(m_fh, static_cast<long>(posicion), SEEK_SET) != 0) throw excepcion_archivo(errno);
 	}
