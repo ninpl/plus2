@@ -237,7 +237,7 @@ int main()
 }
 ```
 
-Los objetos invocables almacenados deben ser copiables, ya que `p2::func` permite clonar el contenido al copiar el contenedor. La copia de un lambda copia sus capturas según las reglas normales de C++. Los punteros a funciones o métodos nulos y los `std::function` vacíos se interpretan como contenedores vacíos. Al asignar un nuevo callable, se construye antes de liberar el anterior, de modo que una excepción durante su copia conserva el contenido previo.
+Los objetos invocables almacenados deben ser copiables, ya que `p2::func` permite clonar el contenido al copiar el contenedor. La copia de un lambda copia sus capturas según las reglas normales de C++. Los punteros a funciones, métodos o datos miembro nulos y los `std::function` vacíos se interpretan como contenedores vacíos. Al asignar un nuevo callable, se construye antes de liberar el anterior, de modo que una excepción durante su copia conserva el contenido previo.
 
 
 ## `plus2/p2archivo.h` — Archivos
