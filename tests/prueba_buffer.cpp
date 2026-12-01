@@ -123,7 +123,7 @@ bool prueba_buffer()
 	mapa = mapas.take_map(3);
 	P2_VERIFICAR(mapa.first.size == 2);
 	P2_VERIFICAR(mapa.rest.size == 1);
-	uint8_t destino[] = {};
+	uint8_t destino[3] = {};
 	mapa.read_to(destino);
 	P2_VERIFICAR(destino[0] == 7 && destino[1] == 8 && destino[2] == 9);
 
