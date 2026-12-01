@@ -108,7 +108,7 @@ bool prueba_lista()
 	P2_VERIFICAR(insertados[5] == 400);
 	insertados.insert(2) = 150;
 	P2_VERIFICAR(insertados[2] == 150);
-	P2_VERIFICAR(insertados.len() == 7);
+	P2_VERIFICAR(insertados.len() == 8);
 
 	p2::lista<int> pila;
 	pila.push() = 5;
