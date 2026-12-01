@@ -222,6 +222,8 @@ namespace p2
 	{
 		if (filename == nullptr || *filename == '\0')
 			throw excepcion_archivo(EINVAL, "La ruta del archivo no puede estar vacia");
+		if (mode != modo_archivo::lectura && mode != modo_archivo::escritura && mode != modo_archivo::agregar)
+			throw excepcion_archivo(EINVAL, "El modo de apertura no es valido");
 
 		cerrar_sin_excepcion();
 		m_filename = filename;
@@ -231,7 +233,8 @@ namespace p2
 	void archivo::open(modo_archivo mode)
 	{
 		if (m_filename.empty()) throw excepcion_archivo(EINVAL, "No se ha especificado una ruta de archivo");
-		if (mode == modo_archivo::ninguno) throw excepcion_archivo(EINVAL, "El modo de apertura no es valido");
+		if (mode != modo_archivo::lectura && mode != modo_archivo::escritura && mode != modo_archivo::agregar)
+			throw excepcion_archivo(EINVAL, "El modo de apertura no es valido");
 
 		cerrar_sin_excepcion();
 
