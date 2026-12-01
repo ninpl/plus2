@@ -53,11 +53,10 @@ namespace p2
 		entrada_tablahash(uint64_t hash, const TKey& clave, TValue&& valor)
 			: m_hash(hash), m_key(clave), m_value(std::move(valor)) {}
 
-		uint64_t& hash() { return m_hash; }
-		TKey& key() { return m_key; }
+		const uint64_t& hash() const { return m_hash; }
+		const TKey& key() const { return m_key; }
 		TValue& value() { return m_value; }
 
-		const uint64_t& hash() const { return m_hash; }
 		const TKey& key() const { return m_key; }
 		const TValue& value() const { return m_value; }
 	};
