@@ -331,3 +331,36 @@ int main()
 ```
 
 La lectura y escritura de tipos se realiza en formato binario nativo y solo admite tipos trivialmente copiables. No proporciona serialización portable entre arquitecturas, compiladores o formatos distintos.
+
+
+## `plus2/p2buffer.h` — Buffers circulares
+
+Proporciona `p2::buffer_circular`, un buffer de bytes con almacenamiento circular. Permite insertar y consumir datos sin desplazar el contenido restante, y divide las operaciones en uno o dos tramos cuando el bloque cruza el final de la memoria reservada.
+
+Incluye:
+
+- Inserción y extracción de bytes o bloques completos.
+- Consulta de capacidad, ocupación y posiciones de lectura/escritura.
+- Ampliación de capacidad conservando los datos.
+- Acceso directo a los tramos disponibles mediante `push_map`, `peek_map` y `take_map`.
+- Adaptador `p2::buffer_circular_tipado<T>` para almacenar tipos trivialmente copiables.
+
+### Ejemplo
+
+```cpp
+#include <cstdint>
+#include <p2buffer.h>
+
+int main()
+{
+	p2::buffer_circular buffer(8);
+	const uint8_t datos[] = { 10, 20, 30, 40 };
+
+	buffer.push(datos, 4);
+
+	uint8_t primero = buffer.take();
+	return primero == 10 ? 0 : 1;
+}
+```
+
+`push_map` reserva espacio y avanza la cabeza del buffer antes de que el llamador escriba en los tramos devueltos. Es necesario escribir todos los bytes reservados. Para consultar datos sin consumirlos, utiliza `peek_map`; para obtenerlos y consumirlos, utiliza `take_map`.
