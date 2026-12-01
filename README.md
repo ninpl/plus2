@@ -83,7 +83,7 @@ Para compilar la implementación en un único archivo `.cpp`, define `P2_IMPL` a
 #include <p2string.h>
 ```
 
-`p2::string` trabaja con bytes `char`; sus operaciones no interpretan grafemas ni posiciones Unicode. Para texto UTF-8, los índices y longitudes representan bytes. Los índices devueltos por `indexof` y `lastindexof` son `int`; si una coincidencia supera `INT_MAX`, se lanza `std::overflow_error`. Los índices negativos de `substr` se cuentan desde el final; los que quedan fuera del rango devuelven una cadena vacía.
+`p2::string` trabaja con bytes `char`; sus operaciones no interpretan grafemas ni posiciones Unicode. Para texto UTF-8, los índices y longitudes representan bytes. Los índices devueltos por `indexof` y `lastindexof` son `int`; si una coincidencia supera `INT_MAX`, se lanza `std::overflow_error`. Los índices negativos de `substr` se cuentan desde el final; los que quedan fuera del rango devuelven una cadena vacía. `as_int()` satura los valores que exceden el rango de `int`; `as_uint()` conserva la conversión modular a 32 bits en todas las plataformas.
 
 `stringview` no posee el texto: el almacenamiento original debe seguir vivo y no moverse ni realojarse mientras se use la vista. Un tramo de vista no tiene por qué terminar en nulo; utiliza `data()` junto con `len()` o conviértelo a `p2::string` antes de pasarlo a una API que requiera una cadena terminada en nulo. `c_str()` devuelve el puntero inicial, pero no añade un terminador al final del tramo.
 
