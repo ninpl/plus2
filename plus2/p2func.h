@@ -77,7 +77,7 @@ namespace p2
 				const almacenada puntero = funcion;
 				if (puntero == nullptr) return nullptr;
 			}
-			else if constexpr (std::is_member_function_pointer_v<almacenada>) {
+			else if constexpr (std::is_member_pointer_v<almacenada>) {
 				const almacenada puntero = funcion;
 				if (puntero == nullptr) return nullptr;
 			}
