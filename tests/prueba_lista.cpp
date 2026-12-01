@@ -34,6 +34,22 @@ namespace
 
 	int instancias_excepcion = 0;
 
+	struct ElementoMovible
+	{
+		int valor;
+		ElementoMovible() : valor(0) {}
+		explicit ElementoMovible(int dato) : valor(dato) {}
+		ElementoMovible(const ElementoMovible&) = delete;
+		ElementoMovible& operator=(const ElementoMovible&) = delete;
+		ElementoMovible(ElementoMovible&& otro) noexcept : valor(otro.valor) { otro.valor = -1; }
+		ElementoMovible& operator=(ElementoMovible&& otro) noexcept
+		{
+			valor = otro.valor;
+			otro.valor = -1;
+			return *this;
+		}
+	};
+
 	struct ElementoExcepcion
 	{
 		int valor;
@@ -81,6 +97,26 @@ bool prueba_lista()
 	try { invalidas.insert(-1); }
 	catch (const std::out_of_range&) { insertFueraDeRango = true; }
 	P2_VERIFICAR(insertFueraDeRango);
+
+	p2::lista<ElementoMovible> insercionAlias;
+	insercionAlias.ensure_memory(4);
+	insercionAlias.add(ElementoMovible(10));
+	insercionAlias.add(ElementoMovible(20));
+	insercionAlias.add(ElementoMovible(30));
+	insercionAlias.insert(0, std::move(insercionAlias[1]));
+	P2_VERIFICAR(insercionAlias.len() == 4);
+	P2_VERIFICAR(insercionAlias[0].valor == 20);
+	P2_VERIFICAR(insercionAlias[1].valor == 10);
+	P2_VERIFICAR(insercionAlias[2].valor == -1);
+	P2_VERIFICAR(insercionAlias[3].valor == 30);
+
+	p2::lista<ElementoMovible> insercionAliasRealojado;
+	for (int i = 1; i <= 8; ++i) insercionAliasRealojado.add(ElementoMovible(i * 10));
+	P2_VERIFICAR(insercionAliasRealojado.len() == insercionAliasRealojado.allocsize());
+	insercionAliasRealojado.insert(3, std::move(insercionAliasRealojado[1]));
+	P2_VERIFICAR(insercionAliasRealojado.len() == 9);
+	P2_VERIFICAR(insercionAliasRealojado[1].valor == -1);
+	P2_VERIFICAR(insercionAliasRealojado[3].valor == 20);
 
 	p2::lista<int> numeros;
 	numeros.add() = 10;
