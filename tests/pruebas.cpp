@@ -4,6 +4,7 @@ bool prueba_string();
 bool prueba_lista();
 bool prueba_dicc();
 bool prueba_ref();
+bool prueba_func();
 
 int main()
 {
@@ -20,6 +21,9 @@ int main()
 
 	if (prueba_ref()) std::puts("[OK] p2ref");
 	else { std::puts("[ERROR] p2ref"); correcto = false; }
+
+	if (prueba_func()) std::puts("[OK] p2func");
+	else { std::puts("[ERROR] p2func"); correcto = false; }
 
 	return correcto ? 0 : 1;
 }
