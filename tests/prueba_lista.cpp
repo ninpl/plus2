@@ -84,6 +84,8 @@ bool prueba_lista()
 	P2_VERIFICAR(movida[1] == 9);
 
 	p2::lista<int> eliminaciones = { 0, 0, 1, 2, 3, 4, 5, 6 };
+	int* bufferEliminaciones = eliminaciones.data();
+	const size_t capacidadEliminaciones = eliminaciones.allocsize();
 	eliminaciones.remove(0);
 	P2_VERIFICAR(eliminaciones.len() == 7);
 	P2_VERIFICAR(eliminaciones[0] == 0);
@@ -96,8 +98,12 @@ bool prueba_lista()
 	P2_VERIFICAR(eliminaciones[2] == 3);
 	eliminaciones.remove(40);
 	P2_VERIFICAR(eliminaciones.len() == 5);
+	P2_VERIFICAR(eliminaciones.data() == bufferEliminaciones);
+	P2_VERIFICAR(eliminaciones.allocsize() == capacidadEliminaciones);
 
 	p2::lista<int> insertados = { 0, 1, 2, 3 };
+	int* bufferInsertados = insertados.data();
+	const size_t capacidadInsertados = insertados.allocsize();
 	insertados.insert(1, 100);
 	P2_VERIFICAR(insertados[0] == 0);
 	P2_VERIFICAR(insertados[1] == 100);
@@ -109,6 +115,8 @@ bool prueba_lista()
 	insertados.insert(2) = 150;
 	P2_VERIFICAR(insertados[2] == 150);
 	P2_VERIFICAR(insertados.len() == 8);
+	P2_VERIFICAR(insertados.data() == bufferInsertados);
+	P2_VERIFICAR(insertados.allocsize() == capacidadInsertados);
 
 	p2::lista<int> pila;
 	pila.push() = 5;
