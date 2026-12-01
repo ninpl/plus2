@@ -1,5 +1,8 @@
 #include <cstdio>
 #include <cstdint>
+#include <limits>
+#include <stdexcept>
+#include <utility>
 #include <cstring>
 #include "p2buffer.h"
 
@@ -113,6 +116,25 @@ bool prueba_buffer()
 	P2_VERIFICAR(fuenteMovimiento.capacity() == 0);
 	P2_VERIFICAR(destinoMovimiento.capacity() == 3 && destinoMovimiento.size() == 1);
 	P2_VERIFICAR(destinoMovimiento.take() == 91);
+
+	p2::mapeo_buffer mapaMalformado;
+	mapaMalformado.first.size = 1;
+	uint8_t byte = 0;
+	bool tramoNulo = false;
+	try { mapaMalformado.write_from(&byte); }
+	catch (const std::invalid_argument&) { tramoNulo = true; }
+	P2_VERIFICAR(tramoNulo);
+	tramoNulo = false;
+	try { mapaMalformado.read_to(&byte); }
+	catch (const std::invalid_argument&) { tramoNulo = true; }
+	P2_VERIFICAR(tramoNulo);
+
+	mapaMalformado.first.size = (std::numeric_limits<size_t>::max)();
+	mapaMalformado.rest.size = 1;
+	bool tamanoDesbordado = false;
+	try { (void)mapaMalformado.size(); }
+	catch (const std::length_error&) { tamanoDesbordado = true; }
+	P2_VERIFICAR(tamanoDesbordado);
 
 	p2::buffer_circular crecimiento(10);
 	crecimiento.ensure_capacity_for_push(10);
