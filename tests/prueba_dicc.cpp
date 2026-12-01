@@ -88,8 +88,10 @@ bool prueba_dicc()
 	P2_VERIFICAR(valores[30] == 60);
 	P2_VERIFICAR(valores.len() == 3);
 
+	p2::par_dicc<int, int>* inicioValores = &valores.get_pair_at(0);
 	valores.remove_at(1);
 	P2_VERIFICAR(valores.len() == 2);
+	P2_VERIFICAR(&valores.get_pair_at(0) == inicioValores);
 	P2_VERIFICAR(!valores.contains_key(20));
 	P2_VERIFICAR(valores.contains_key(30));
 
