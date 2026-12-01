@@ -7,6 +7,12 @@
 
 namespace
 {
+	struct ClaveSoloIgual
+	{
+		int valor;
+		bool operator==(const ClaveSoloIgual& otra) const { return valor == otra.valor; }
+	};
+
 	int instancias_elemento_dicc = 0;
 
 	struct ElementoDicc
@@ -157,6 +163,11 @@ bool prueba_dicc()
 	}
 
 	P2_VERIFICAR(instancias_elemento_dicc == 0);
+
+	p2::dicc<ClaveSoloIgual, int> clavesSoloIgual;
+	clavesSoloIgual.add(ClaveSoloIgual{ 7 }, 70);
+	P2_VERIFICAR(clavesSoloIgual.index_of(ClaveSoloIgual{ 7 }) == 0);
+	P2_VERIFICAR(clavesSoloIgual.contains_key(ClaveSoloIgual{ 7 }));
 
 	p2::dicc<int, int> asignacionSegura = { { 1, 10 }, { 2, 20 } };
 	p2::par_dicc<int, int>* direccionEntrada = &asignacionSegura.get_pair_at(0);
