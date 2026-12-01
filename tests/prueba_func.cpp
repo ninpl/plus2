@@ -1,5 +1,6 @@
 #include <cstdio>
 #include <functional>
+#include <stdexcept>
 #include <utility>
 #include "p2func.h"
 
@@ -11,6 +12,21 @@ namespace
 	{
 		SinValorPredeterminado() = delete;
 	};
+
+	struct FuncionCopiableConFallo
+	{
+		static bool lanzar;
+		int valor;
+
+		explicit FuncionCopiableConFallo(int numero) : valor(numero) {}
+		FuncionCopiableConFallo(const FuncionCopiableConFallo& otra) : valor(otra.valor)
+		{
+			if (lanzar) throw std::runtime_error("copia");
+		}
+		int operator()() const { return valor; }
+	};
+
+	bool FuncionCopiableConFallo::lanzar = false;
 }
 
 bool prueba_func()
@@ -40,9 +56,21 @@ bool prueba_func()
 	funcion();
 	P2_VERIFICAR(numero == 10);
 
+	using FuncionDoble = int(*)(int);
+	FuncionDoble funcionNula = nullptr;
+	p2::func<int(int)> vaciaPorPuntero = funcionNula;
+	P2_VERIFICAR(vaciaPorPuntero == nullptr);
+	P2_VERIFICAR(vaciaPorPuntero(5) == 0);
+
 	p2::func<int(int)> duplicar = funcion_doble;
 	P2_VERIFICAR(duplicar != nullptr);
 	P2_VERIFICAR(duplicar(5) == 10);
+	duplicar = funcionNula;
+	P2_VERIFICAR(duplicar == nullptr);
+
+	std::function<int(int)> funcionStdVacia;
+	p2::func<int(int)> wrapperStdVacio = funcionStdVacia;
+	P2_VERIFICAR(wrapperStdVacio == nullptr);
 
 	p2::func<int(int, int)> sumar = [](int a, int b) { return a + b; };
 	P2_VERIFICAR(sumar(12, 8) == 20);
@@ -80,6 +108,17 @@ bool prueba_func()
 
 	p2::func<int()> vacia;
 	P2_VERIFICAR(vacia() == 0);
+
+	p2::func<int()> objetivoFragil = FuncionCopiableConFallo(11);
+	p2::func<int()> destinoFragil = []() { return 7; };
+	FuncionCopiableConFallo::lanzar = true;
+	bool copiaLanzada = false;
+	try { destinoFragil = objetivoFragil; }
+	catch (const std::runtime_error&) { copiaLanzada = true; }
+	FuncionCopiableConFallo::lanzar = false;
+	P2_VERIFICAR(copiaLanzada);
+	P2_VERIFICAR(destinoFragil() == 7);
+	P2_VERIFICAR(objetivoFragil() == 11);
 
 	bool excepcion = false;
 	p2::func<SinValorPredeterminado()> vaciaSinValor;
