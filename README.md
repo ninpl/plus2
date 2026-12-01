@@ -399,3 +399,41 @@ int main()
 ```
 
 Las claves se comparan además de comparar sus hashes, por lo que distintas claves con el mismo hash pueden coexistir. Los tipos personalizados deben proporcionar un `THasher` con un método estático `hash(clave)` y una operación de igualdad entre claves.
+
+
+## `plus2/p2conj.h` — Conjuntos
+
+Proporciona `p2::conj<T>`, un conjunto de valores únicos que mantiene sus elementos ordenados por hash. Utiliza búsqueda binaria y compara los valores dentro de cada rango de hash para resolver colisiones.
+
+Incluye:
+
+- Inserción ordenada mediante `add` y sin ordenar mediante `add_unsorted`.
+- Comprobación de pertenencia con `contains` y búsqueda de posición con `index_of`.
+- Eliminación por valor o índice y acceso mediante `at`.
+- Ordenación de elementos insertados sin ordenar.
+- Iteradores, copia, movimiento y limpieza del conjunto.
+- Hashes predeterminados para cadenas C, enteros, booleanos, `float` y `double`.
+- Compatibilidad con funciones hash personalizadas.
+
+La implementación de los hashes predeterminados se activa con `P2_IMPL`, definida en una sola unidad de traducción. La clase también está disponible con el alias `p2::conjunto<T>`.
+
+### Ejemplo
+
+```cpp
+#include <cstdio>
+#include <p2conj.h>
+
+int main()
+{
+	p2::conj<int> valores;
+	valores.add(10);
+	valores.add(20);
+
+	if (valores.contains(10))
+		std::printf("El conjunto contiene 10\n");
+
+	return 0;
+}
+```
+
+Las claves se comparan además de comparar sus hashes, por lo que valores distintos con el mismo hash pueden coexistir. Los tipos personalizados deben proporcionar un `THasher` con un método estático `hash(valor)` y una operación de igualdad entre valores.
