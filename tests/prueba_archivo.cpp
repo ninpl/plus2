@@ -1,0 +1,146 @@
+#include <cstdio>
+#include <cstdint>
+#include <cerrno>
+#include <cstring>
+#include "p2archivo.h"
+
+namespace
+{
+	struct DatosBinarios
+	{
+		uint32_t primero;
+		uint16_t segundo;
+		uint16_t tercero;
+	};
+}
+
+bool prueba_archivo()
+{
+	bool correcto = true;
+	int total = 0;
+	int fallidas = 0;
+
+#define P2_VERIFICAR(condicion) do { \
+	++total; \
+	if (!(condicion)) { \
+		++fallidas; \
+		std::printf("[ERROR] %s:%d: %s\n", __FILE__, __LINE__, #condicion); \
+	} \
+} while (0)
+
+	const char* rutaBinaria = "plus2_prueba.bin";
+	const char* rutaTexto = "plus2_prueba.txt";
+	std::remove(rutaBinaria);
+	std::remove(rutaTexto);
+
+	P2_VERIFICAR(!p2::archivo_existe(rutaBinaria));
+
+	bool errorApertura = false;
+	try {
+		p2::archivo inexistente("plus2_archivo_que_no_existe.bin");
+		inexistente.open(p2::modo_archivo::lectura);
+	}
+	catch (const p2::excepcion_archivo& error) {
+		errorApertura = error.posix_error() != 0;
+		P2_VERIFICAR(error.posix_error_string() != nullptr);
+	}
+	P2_VERIFICAR(errorApertura);
+
+	{
+		p2::archivo archivo(rutaBinaria);
+		archivo.open(p2::modo_archivo::escritura);
+		P2_VERIFICAR(archivo.get_mode() == p2::modo_archivo::escritura);
+
+		const DatosBinarios datos{ 0xC0DECA77, 42, 99 };
+		archivo.write(datos);
+		P2_VERIFICAR(archivo.pos() == sizeof(DatosBinarios));
+		P2_VERIFICAR(archivo.size() == sizeof(DatosBinarios));
+		P2_VERIFICAR(archivo.eof());
+		archivo.flush();
+		archivo.close();
+		P2_VERIFICAR(archivo.get_mode() == p2::modo_archivo::ninguno);
+
+		archivo.open(p2::modo_archivo::lectura);
+		P2_VERIFICAR(archivo.get_mode() == p2::modo_archivo::lectura);
+		P2_VERIFICAR(archivo.size() == sizeof(DatosBinarios));
+		P2_VERIFICAR(!archivo.eof());
+
+		const DatosBinarios leidos = archivo.read<DatosBinarios>();
+		P2_VERIFICAR(leidos.primero == datos.primero);
+		P2_VERIFICAR(leidos.segundo == datos.segundo);
+		P2_VERIFICAR(leidos.tercero == datos.tercero);
+		P2_VERIFICAR(archivo.eof());
+		archivo.close();
+	}
+
+	P2_VERIFICAR(p2::archivo_existe(rutaBinaria));
+	P2_VERIFICAR(p2::tamano_archivo(rutaBinaria) == sizeof(DatosBinarios));
+
+	{
+		p2::archivo texto(rutaTexto);
+		texto.open(p2::modo_archivo::escritura);
+		texto.set_newline(p2::modo_salto_linea::crlf);
+		texto.writeline("Linea 1");
+		texto.writeline("Linea 2");
+		texto.set_newline(p2::modo_salto_linea::lf);
+		texto.writeline("Linea 3");
+		texto.writeformat("Codigo: %d", 42);
+		texto.writeline();
+		texto.close();
+	}
+
+	{
+		p2::archivo texto(rutaTexto);
+		texto.open(p2::modo_archivo::lectura);
+		P2_VERIFICAR(std::strcmp(texto.readline(), "Linea 1") == 0);
+		P2_VERIFICAR(std::strcmp(texto.readline(), "Linea 2") == 0);
+		P2_VERIFICAR(std::strcmp(texto.readline(), "Linea 3") == 0);
+		P2_VERIFICAR(std::strcmp(texto.readline(), "Codigo: 42") == 0);
+		P2_VERIFICAR(texto.eof());
+
+		texto.set_pos(0);
+		size_t tamanoLeido = 0;
+		const char* contenido = texto.readtoend(&tamanoLeido);
+		P2_VERIFICAR(contenido != nullptr);
+		P2_VERIFICAR(tamanoLeido == texto.size());
+		P2_VERIFICAR(std::strstr(contenido, "Linea 1\r\nLinea 2\r\nLinea 3\n") != nullptr);
+		texto.close();
+	}
+
+	{
+		p2::archivo texto(rutaTexto);
+		texto.open(p2::modo_archivo::agregar);
+		texto.writeline("Linea 5");
+		texto.close();
+		P2_VERIFICAR(p2::tamano_archivo(rutaTexto) > 0);
+	}
+
+	{
+		p2::archivo texto(rutaTexto);
+		texto.open(p2::modo_archivo::lectura);
+		texto.set_pos(p2::tamano_archivo(rutaTexto) - 1);
+		P2_VERIFICAR(std::strcmp(texto.readline(), "Linea 5") == 0);
+		texto.close();
+	}
+
+	{
+		p2::archivo origen(rutaBinaria);
+		origen.open(p2::modo_archivo::lectura);
+		p2::archivo movido(std::move(origen));
+		P2_VERIFICAR(origen.get_mode() == p2::modo_archivo::ninguno);
+		P2_VERIFICAR(movido.get_mode() == p2::modo_archivo::lectura);
+		P2_VERIFICAR(movido.read<DatosBinarios>().primero == 0xC0DECA77);
+		movido.close();
+	}
+
+	std::remove(rutaBinaria);
+	std::remove(rutaTexto);
+	P2_VERIFICAR(!p2::archivo_existe(rutaBinaria));
+	P2_VERIFICAR(!p2::archivo_existe(rutaTexto));
+
+#undef P2_VERIFICAR
+
+	correcto = fallidas == 0;
+	std::printf("[INFO] p2archivo: %d comprobaciones, %d fallidas.\n", total, fallidas);
+	return correcto;
+}
