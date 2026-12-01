@@ -138,6 +138,34 @@ bool prueba_archivo()
 	P2_VERIFICAR(!p2::archivo_existe(rutaBinaria));
 	P2_VERIFICAR(!p2::archivo_existe(rutaTexto));
 
+#if SIZE_MAX > UINT32_MAX
+	const char* rutaGrande = "plus2_archivo_grande.bin";
+	std::remove(rutaGrande);
+	const size_t posicionGrande = (static_cast<size_t>(2) << 30) + 16;
+	{
+		p2::archivo grande(rutaGrande);
+		grande.open(p2::modo_archivo::escritura);
+		grande.set_pos(posicionGrande);
+		const char marca = 'X';
+		P2_VERIFICAR(grande.write(&marca, 1) == 1);
+		P2_VERIFICAR(grande.pos() == posicionGrande + 1);
+		P2_VERIFICAR(grande.size() == posicionGrande + 1);
+		grande.close();
+	}
+	P2_VERIFICAR(p2::tamano_archivo(rutaGrande) == posicionGrande + 1);
+	{
+		p2::archivo grande(rutaGrande);
+		grande.open(p2::modo_archivo::lectura);
+		grande.set_pos(posicionGrande);
+		char marca = 0;
+		P2_VERIFICAR(grande.read(&marca, 1) == 1);
+		P2_VERIFICAR(marca == 'X');
+		grande.close();
+	}
+	std::remove(rutaGrande);
+	P2_VERIFICAR(!p2::archivo_existe(rutaGrande));
+#endif
+
 #undef P2_VERIFICAR
 
 	correcto = fallidas == 0;
