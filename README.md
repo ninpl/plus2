@@ -55,7 +55,7 @@ También incluye:
 - División por separadores y separación de argumentos de línea de comandos mediante `p2::stringsplit`.
 - Formato de texto con `setf`, `appendf` y `p2::strprintf`.
 - Recorte de espacios, conversión de mayúsculas/minúsculas y conversión a tipos numéricos.
-- `p2::stringview`, una vista no propietaria sobre texto existente.
+- `p2::stringview`, una vista no propietaria sobre un tramo de texto existente.
 - Conversión UTF-8 / UTF-16 en Windows mediante `p2::str_to_wide` y `p2::str_to_utf8`.
 
 ### Ejemplo
@@ -83,7 +83,9 @@ Para compilar la implementación en un único archivo `.cpp`, define `P2_IMPL` a
 #include <p2string.h>
 ```
 
-`p2::string` trabaja con bytes `char`; sus operaciones no interpretan grafemas ni posiciones Unicode. Para texto UTF-8, los índices y longitudes representan bytes.
+`p2::string` trabaja con bytes `char`; sus operaciones no interpretan grafemas ni posiciones Unicode. Para texto UTF-8, los índices y longitudes representan bytes. Los índices devueltos por `indexof` y `lastindexof` son `int`; si una coincidencia supera `INT_MAX`, se lanza `std::overflow_error`. Los índices negativos de `substr` se cuentan desde el final; los que quedan fuera del rango devuelven una cadena vacía.
+
+`stringview` no posee el texto: el almacenamiento original debe seguir vivo y no moverse ni realojarse mientras se use la vista. Un tramo de vista no tiene por qué terminar en nulo; utiliza `data()` junto con `len()` o conviértelo a `p2::string` antes de pasarlo a una API que requiera una cadena terminada en nulo. `c_str()` devuelve el puntero inicial, pero no añade un terminador al final del tramo.
 
 
 ## `plus2/p2lista.h` — Listas dinámicas
@@ -517,7 +519,7 @@ La integración continua compila y ejecuta la batería de pruebas con los tres c
 
 También se ejecuta una compilación con GCC y **AddressSanitizer + UndefinedBehaviorSanitizer**, incluyendo detección de fugas.
 
-La batería actual contiene **498 comprobaciones** distribuidas entre las once cabeceras. La misma batería pasa en GCC, Clang y MSVC; la variante con GCC también se ejecuta con AddressSanitizer y UndefinedBehaviorSanitizer.
+La batería actual contiene **514 comprobaciones** distribuidas entre las once cabeceras. La misma batería pasa en GCC, Clang y MSVC; la variante con GCC también se ejecuta con AddressSanitizer y UndefinedBehaviorSanitizer.
 
 ### Ejecutar las pruebas localmente
 
