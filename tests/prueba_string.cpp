@@ -1,6 +1,11 @@
 #include <cstdio>
+#include <limits>
+#include <stdexcept>
+#include <type_traits>
 #include <utility>
 #include "p2string.h"
+
+static_assert(!std::is_constructible<p2::stringview, p2::string&&>::value, "stringview no debe aceptar cadenas temporales");
 
 bool prueba_string()
 {
@@ -40,6 +45,10 @@ bool prueba_string()
 	P2_VERIFICAR(texto.endswith("la"));
 	P2_VERIFICAR(texto.substr(1, 2) == "ol");
 	P2_VERIFICAR(texto.substr(-2) == "la");
+	P2_VERIFICAR(texto.substr(-100) == "");
+	P2_VERIFICAR(texto.substr((std::numeric_limits<intptr_t>::min)()) == "");
+	P2_VERIFICAR(p2::string("").substr(-1) == "");
+	P2_VERIFICAR(texto.indexof('\0') == -1);
 
 	texto += ", mundo";
 	P2_VERIFICAR(texto == "Hola, mundo");
@@ -51,6 +60,18 @@ bool prueba_string()
 	p2::string duplicada = "eco";
 	duplicada += duplicada;
 	P2_VERIFICAR(duplicada == "ecoeco");
+
+	p2::string aliasAppend = "0123456789012345678901234567890123456789";
+	p2::string fragmentoAppend(aliasAppend.c_str() + 10, 20);
+	aliasAppend.append(aliasAppend.c_str() + 10, 20);
+	P2_VERIFICAR(aliasAppend == "0123456789012345678901234567890123456789" + fragmentoAppend);
+
+	p2::string aliasInsertar = "01234567890123456789012345678901234567890123456";
+	p2::string originalInsertar = aliasInsertar;
+	p2::string fragmentoInsertar(aliasInsertar.c_str() + 30, 12);
+	aliasInsertar.insert(aliasInsertar.c_str() + 30, 2, 12);
+	originalInsertar.insert(fragmentoInsertar.c_str(), 2);
+	P2_VERIFICAR(aliasInsertar == originalInsertar);
 
 	P2_VERIFICAR(texto.replace(',', ';') == "Hola; mundo");
 	P2_VERIFICAR(texto.replace("mundo", "Plus2") == "Hola, Plus2");
@@ -75,6 +96,9 @@ bool prueba_string()
 	p2::string autoformato = "inicio";
 	autoformato.appendf("-%s", autoformato.c_str());
 	P2_VERIFICAR(autoformato == "inicio-inicio");
+	p2::string formatoPropio = "12345678901234567890123";
+	formatoPropio.setf("<%s>", formatoPropio.c_str());
+	P2_VERIFICAR(formatoPropio == "<12345678901234567890123>");
 	P2_VERIFICAR(p2::strprintf("id-%d", 7) == "id-7");
 
 	p2::stringsplit partes("a;b;c;", ";");
@@ -108,7 +132,31 @@ bool prueba_string()
 	p2::stringview vista(texto);
 	P2_VERIFICAR(vista.len() == texto.len());
 	P2_VERIFICAR(vista == "Hola, mundo");
-	P2_VERIFICAR(p2::string(vista.c_str(), vista.len()) == texto);
+	P2_VERIFICAR(vista.data() == vista.c_str());
+	P2_VERIFICAR(p2::string(vista.data(), vista.len()) == texto);
+	p2::stringview subvista("ABCDE" + 1, 2);
+	P2_VERIFICAR(p2::string(subvista.data(), subvista.len()) == "BC");
+
+	p2::string tramo = "Inicio";
+	tramo.append("ABCDE", 1, 99);
+	P2_VERIFICAR(tramo == "InicioBCDE");
+	tramo.append("ABCDE", 99, 4);
+	P2_VERIFICAR(tramo == "InicioBCDE");
+
+	bool desbordamientoAppend = false;
+	try { p2::string valor; valor.append("x", (std::numeric_limits<size_t>::max)()); }
+	catch (const std::length_error&) { desbordamientoAppend = true; }
+	P2_VERIFICAR(desbordamientoAppend);
+
+	bool desbordamientoConstructor = false;
+	try { p2::string valor("x", (std::numeric_limits<size_t>::max)()); }
+	catch (const std::length_error&) { desbordamientoConstructor = true; }
+	P2_VERIFICAR(desbordamientoConstructor);
+
+	bool desbordamientoLongitud = false;
+	try { p2::string valor; valor.set_length_unsafe((std::numeric_limits<size_t>::max)()); }
+	catch (const std::length_error&) { desbordamientoLongitud = true; }
+	P2_VERIFICAR(desbordamientoLongitud);
 
 	p2::string izquierda = "Hola";
 	p2::string derecha = " Plus2";
