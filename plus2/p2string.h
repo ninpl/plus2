@@ -202,6 +202,9 @@ namespace p2
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <Windows.h>
 #endif
 
@@ -532,7 +535,7 @@ namespace p2
 		if (tamano <= m_allocSize) return;
 		size_t nuevo = m_allocSize != 0 ? m_allocSize : detalle::tamano_inicial;
 		while (nuevo < tamano) {
-			if (nuevo > std::numeric_limits<size_t>::max() / 2) { nuevo = tamano; break; }
+			if (nuevo > (std::numeric_limits<size_t>::max)() / 2) { nuevo = tamano; break; }
 			nuevo *= 2;
 		}
 		resize_memory(nuevo);
