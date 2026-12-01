@@ -130,7 +130,7 @@ namespace p2
 		size_t capacity() const { return m_capacity; }
 		size_t size() const { return m_size; }
 		bool empty() const { return m_size == 0; }
-		bool full() const { return m_size == m_capacity; }
+		bool full() const { return m_capacity != 0 && m_size == m_capacity; }
 
 		size_t tell_head() const { return m_buffer != nullptr ? static_cast<size_t>(m_head - m_buffer) : 0; }
 		size_t tell_tail() const { return m_buffer != nullptr ? static_cast<size_t>(m_tail - m_buffer) : 0; }
@@ -175,6 +175,11 @@ namespace p2
 
 		mapeo_buffer push_map(size_t cantidad)
 		{
+			if (cantidad == 0) {
+				mapeo_buffer vacio;
+				vacio.first.buffer = m_head;
+				return vacio;
+			}
 			if (cantidad > m_capacity - m_size) throw excepcion_buffer::capacidad_insuficiente;
 
 			mapeo_buffer resultado;
@@ -200,6 +205,11 @@ namespace p2
 
 		mapeo_buffer peek_map(size_t cantidad) const
 		{
+			if (cantidad == 0) {
+				mapeo_buffer vacio;
+				vacio.first.buffer = m_tail;
+				return vacio;
+			}
 			if (cantidad > m_size) throw excepcion_buffer::bytes_insuficientes;
 
 			mapeo_buffer resultado;
@@ -221,6 +231,7 @@ namespace p2
 		mapeo_buffer take_map(size_t cantidad)
 		{
 			mapeo_buffer resultado = peek_map(cantidad);
+			if (cantidad == 0) return resultado;
 			if (resultado.rest.buffer != nullptr) m_tail = m_buffer + resultado.rest.size;
 			else m_tail += resultado.first.size;
 			if (m_tail == m_bufferEnd) m_tail = m_buffer;
